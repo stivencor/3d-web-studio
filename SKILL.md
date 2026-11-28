@@ -1,6 +1,6 @@
 ---
 name: 3d-web-studio
-description: Web 3D design, reconstruction and improvement from an image, video, design or existing 3D model (diseño 3D web, reconstruir, recrear, mejorar, modelo 3D). Use whenever the user wants to rebuild or follow a visual reference in 3D for the web, inspect or edit GLB/glTF files, work with meshes, materials, bones/rigging/skeleton (huesos, rig), animations, morph targets, or build Three.js, React Three Fiber, Babylon, PlayCanvas or model-viewer scenes, even if they do not say "3D" explicitly (e.g. "recréalo en 3D", "anima este modelo", "optimiza este glb", "analiza esta imagen y hazla en three.js"). Covers analysis, reconstruction, rigging, animation, verification and improvement proposals. Reply in the user's language.
+description: Web 3D design, reconstruction and improvement from an image, video, design or existing 3D model (diseño 3D web, reconstruir, recrear, mejorar, modelo 3D). Use whenever the user wants to rebuild or follow a visual reference in 3D for the web, inspect or edit GLB/glTF files, work with meshes, materials, bones/rigging/skeleton (huesos, rig), animations, morph targets, or build Three.js, React Three Fiber, Babylon, PlayCanvas or model-viewer scenes, even if they do not say "3D" explicitly (e.g. "recréalo en 3D", "anima este modelo", "optimiza este glb", "analiza esta imagen y hazla en three.js"). Covers analysis, reconstruction, rigging, animation, verification and improvement proposals. Also use for building interactive 3D web scenes from scratch - hero sections, scroll-driven stories, product configurators, 3D experiences and 3D data visualizations - with no reference file (three.js desde cero, escena 3D interactiva, configurador 3D, pagina con 3D). Reply in the user's language.
 compatibility: Core scripts need only Python 3.8+ (standard library; tested on 3.12). Optional - ffmpeg or OpenCV (video), Pillow (image metrics), a headless browser (renders), Node/Blender/gltf-transform (heavy optimization, conversion). Missing tools are detected and reported, never assumed.
 ---
 
@@ -25,6 +25,7 @@ Run scripts from this skill's folder (paths below are relative to it).
 Ask ONE short message only for what the request does not already answer (details: `references/workflow.md`):
 - **Follow** (reproduce faithfully) or **Improve** (reproduce, then propose changes)?
 - Target (page section, product viewer, game asset, visualization), engine (default Three.js), mobile or desktop.
+- No image/video/model reference? Ask the four brief questions in `references/from-scratch.md` (goal, interaction, engine, device) instead.
 Do not interrogate. If the user already said enough, start.
 
 ## Rules that define this skill (and why)
@@ -54,6 +55,7 @@ Do not interrogate. If the user already said enough, start.
 | Project uses React/Babylon/PlayCanvas/model-viewer | `references/engine-translation.md` |
 | Speed, mobile, accessibility, fallbacks | `references/performance-a11y.md` |
 | User wants an exact mesh from photos/video/AI | `references/faithful-reconstruction.md` |
+| No reference: 3D scene / page / configurator from scratch | `references/from-scratch.md` |
 Read only what the task needs; each file has a contents line at the top.
 
 ## Scripts (Python standard library unless noted; all support `--help`)
@@ -76,6 +78,7 @@ Serve it over http; for offline use `?three_base=` with a local three package. E
 2. Existing model: `glb_inspect` + `glb_validate` first. Reference only: build interpretively (Three.js code, or `glb_build_rig` when a rig/animation is needed).
 3. Render (`capture.py`) -> compare with checklist (+ metrics as support) -> validate -> round report -> fix -> repeat (bounded).
 4. Deliver: files, one command to open them, confidence layer, measured/inferred, unverified items, auto-corrections with undo ids, numbered improvement proposals.
+5. No reference? Brief -> smallest-scene-first loop in `from-scratch.md`; the same rules still apply.
 
 ## When something cannot be done
 Say it plainly, name the cause, offer the fallback: no ffmpeg -> ask for frames; no browser -> ask for a screenshot;
