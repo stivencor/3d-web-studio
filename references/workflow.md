@@ -17,6 +17,8 @@ Settle these four things. Infer what the request already answers; ask the rest i
 3. **Engine**: Three.js by default; R3F/Babylon/PlayCanvas/model-viewer if the project uses them
    (`engine-translation.md`).
 4. **Audience/device**: desktop only or mobile too (sets budgets, `performance-a11y.md`).
+No reference at all (the user wants a 3D scene/page built from nothing)? Ask the four brief questions
+in `from-scratch.md` (goal, interaction, engine, device) instead.
 If the reference is someone else's copyrighted character, logo or product and the result will be
 published, mention it once and ask about usage rights; do not present a copy as an original.
 
@@ -32,6 +34,8 @@ or **unknown**. One image = one viewpoint: depth, back side and thickness are in
 - Reconstruction: **interpretive by default** (primitives, procedural geometry, shaders, lights built in
   code from the analysis). **Faithful** (photogrammetry, splats, image-to-3D) only if the user wants it AND
   tools/services are actually available (`faithful-reconstruction.md`).
+- No reference (scene, 3D page or configurator from scratch): `from-scratch.md` (brief -> smallest scene
+  first -> grow -> verify each increment).
 
 ## 4. Build
 - Interpretive: decompose the reference into parts (see analysis table), build with Three.js or with
