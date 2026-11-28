@@ -1,6 +1,6 @@
 # Building a 3D web scene from scratch (no reference)
 
-Contents: When this applies · Intake (brief) · The base loop · Patterns (hero, scroll, configurator, experience, data-viz) · Quality bars · Verification · Honesty notes
+Contents: When this applies · Intake (brief) · The base loop · Recognizability gate · Realism ladder · Physics: when it is needed · Patterns (hero, scroll, configurator, experience, data-viz) · Quality bars · Verification · Honesty notes
 
 ## When this applies
 No image, video, design or existing model: the user asks for an interactive 3D page, section or tool
@@ -14,6 +14,8 @@ No image, video, design or existing model: the user asks for an interactive 3D p
 2. **Interaction**: orbit only / clickable parts / scroll-driven / drag-and-drop / full input (experience).
 3. **Engine**: Three.js by default (see `engine-translation.md` for R3F/Babylon/PlayCanvas/model-viewer).
 4. **Device and budget**: desktop only or mobile too (numbers in `performance-a11y.md`).
+5. **Realism expected**: "looks fine" (L1) or "looks real" (L2-L3)? Never promise L4 without asking (see
+   the ladder below). Default target: L3 for web scenes.
 
 ## The base loop (same discipline as `workflow.md`, different start)
 1. Run `env_check.py` first (browser for renders, node for tooling, network for CDN vs local three).
@@ -24,6 +26,48 @@ No image, video, design or existing model: the user asks for an interactive 3D p
 4. Verify each increment; keep the delivery openable with ONE command (`assets/viewer-template.html`
    pattern or a local server). Deliver with: files, open command, confidence layer, what was verified,
    and numbered proposal list (`improvements.md`) - never apply taste changes unasked.
+
+## Recognizability gate (before any delivery)
+Look at your own render and ask, for EVERY object the copy names: **would a stranger name it
+correctly?** (name test). "Un buzo" must read as a hoodie, not as a flat tag with a bump.
+- **Flat-ish recognizable objects** (garments, bags, signage, panels): ONE extruded 2D silhouette -
+  but with VOLUME: depth ~10-20% of the silhouette's smaller dimension, plus a bevel. A thin plank
+  reads as cardboard, and the orbit camera shows exactly that thin edge. Add a back panel / shoulder
+  slope when the object has two sides.
+- **Details must read at scene scale**: a hood, pocket or placket occupying <10% of the silhouette is
+  invisible at normal viewing distance. Scale details until they survive the default camera.
+- **Material is half of realism**: one flat `MeshStandardMaterial` = plastic/cardboard. Metal reads
+  well cheaply (metalness ~0.9, low roughness, env map); cloth needs roughness ~0.9 PLUS subtle
+  wrinkle (normal map or procedural noise + small vertex displacement); glass needs
+  transmission/opacity, not a grey box. Light it: environment (RoomEnvironment/PMREM) + key light
+  with shadow + fill + tone mapping (ACES).
+- **Gravity basics**: objects rest ON surfaces and cast a contact shadow; nothing floats unless the
+  scene says so. A stack of folded clothes must sit, not hover.
+- **Claims**: the copy may describe only what the render shows. "Con capucha" requires a capucha that
+  is visible from the default view - otherwise build it bigger or delete the claim (Rule 2).
+
+## Realism ladder (any material: cloth, metal, glass, light)
+| Level | What it is | Cost | Use when |
+|---|---|---|---|
+| L0 | Flat color (`MeshBasicMaterial`), no light | ~0 | wireframes, storyboards, posters |
+| L1 | PBR + lighting: StandardMaterial, env map, key/fill, shadows, tone mapping | low | the page baseline; metal reads correct here |
+| L2 | Material detail: roughness/normal maps, procedural wrinkle noise, small vertex displacement | low-med | product/scene "feels like a material", not plastic |
+| L3 | Authored life: sway, travelling waves (chain-skinning - the `animation.md` / `glb_build_rig.py` pattern), idle loops | med | the DEFAULT TARGET for web scenes: alive without a physics engine |
+| L4 | Real-time simulation: cloth (mass-spring/XPBD), rigid bodies, collisions | high | only when the interaction REQUIRES it (try-on, falling, stacking); per-frame CPU, tuning, instability; never add a physics dependency without asking (Rule 6) |
+Rules: declare the level reached in the delivery. "Smooth on mobile" requires a measurement on the
+target device (see Verification). L4 on mobile: propose, never assume.
+
+## Physics: when it is needed and when it is a lie
+| Need | Cheap honest version | Full version |
+|---|---|---|
+| Gravity | rest objects on surfaces + contact shadow | rigid-body solver |
+| Friction | nothing moves unless authored | friction inside the solver |
+| Collision (few objects) | authored rest poses + AABB/sphere checks | collision engine |
+| Collision (many objects) | - | engine (dependency: ask first) |
+| Cloth drape | authored wrinkles (normal map + rest pose) at L2 | L4 cloth simulation |
+A scene that only shows and configures does NOT need a physics engine: rest poses with good lighting
+and shadows read as real. Add L4 only when the user's interaction breaks the authored poses (drag a
+garment, drop it, stack it) - and say what it costs.
 
 ## Patterns
 
@@ -46,6 +90,8 @@ No image, video, design or existing model: the user asks for an interactive 3D p
 ### Product configurator
 - One source of truth: an options object {color, material, parts[]}; the scene reads it. Configure by
   swapping preloaded variants/materials, not by rebuilding the scene per click.
+- The HERO option must be recognizable at first load (see the recognizability gate): the configurator
+  sells the product; a flat tag sells nothing.
 - Shareable state: encode the config in URL parameters (the viewer template shows the pattern).
 - Costs: variants multiply draw calls and textures - measure with `glb_inspect.py` when the output is a
   GLB; propose optimizations, do not silently degrade quality (that is a visual change).
@@ -81,3 +127,6 @@ No image, video, design or existing model: the user asks for an interactive 3D p
   fallback the user can run - same rule as the reference path: a smaller honest result beats a claimed one.
 - From-scratch design decisions are YOUR taste: present the direction, offer 2-3 alternatives when the
   goal allows, and keep the parameters on top of the file so the user can retune without you.
+- Declare the realism level you reached (L0-L4) and never describe L4 behavior you did not build.
+- Performance claims ("60fps", "smooth on mobile") need a measurement on the target device; without
+  one, say "not measured on <device>".
