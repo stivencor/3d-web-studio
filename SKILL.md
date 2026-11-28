@@ -2,6 +2,10 @@
 name: 3d-web-studio
 description: Web 3D design, reconstruction and improvement from an image, video, design or existing 3D model (diseño 3D web, reconstruir, recrear, mejorar, modelo 3D). Use whenever the user wants to rebuild or follow a visual reference in 3D for the web, inspect or edit GLB/glTF files, work with meshes, materials, bones/rigging/skeleton (huesos, rig), animations, morph targets, or build Three.js, React Three Fiber, Babylon, PlayCanvas or model-viewer scenes, even if they do not say "3D" explicitly (e.g. "recréalo en 3D", "anima este modelo", "optimiza este glb", "analiza esta imagen y hazla en three.js"). Covers analysis, reconstruction, rigging, animation, verification and improvement proposals. Also use for building interactive 3D web scenes from scratch - hero sections, scroll-driven stories, product configurators, 3D experiences and 3D data visualizations - with no reference file (three.js desde cero, escena 3D interactiva, configurador 3D, pagina con 3D). Reply in the user's language.
 compatibility: Core scripts need only Python 3.8+ (standard library; tested on 3.12). Optional - ffmpeg or OpenCV (video), Pillow (image metrics), a headless browser (renders), Node/Blender/gltf-transform (heavy optimization, conversion). Missing tools are detected and reported, never assumed.
+license: MIT
+metadata:
+  version: 0.1.0
+  repo: https://github.com/stivencor/3d-web-studio
 ---
 
 # 3D Web Studio
