@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3d-web-studio viewer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Single-file glTF/GLB viewer (three.js). Serve it over HTTP (file:// blocks loading the model).
+  URL parameters
+    model=path/to/model.glb      model to load (relative to this page)
+    view=front|back|left|right|top|iso   camera preset (default iso), or view=azimuthDeg,elevationDeg
+    anim=NAME|INDEX              clip to play (default: first clip); anim=none for no animation
+    t=SECONDS                    freeze the clip at this time (also used by capture=1)
+    bg=RRGGBB                    background colour (default 202428)
+    light=studio|flat            studio = environment + key light (default), flat = unlit-ish
+    wire=1  skeleton=1  grid=0   debug overlays
+    capture=1                    hide UI, freeze, set window.__READY=true when the first frame is drawn
+    three_base=URL               folder of the three.js package (needs build/ and examples/jsm/).
+                                 Default is a pinned CDN build; for offline use point to a local copy
+                                 (e.g. node_modules/three/). If you change the version, re-check the
+                                 decoder paths used below (draco, basis, meshopt).
+-->
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #202428; color: #e6e6e6; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #ui { position: fixed; top: 8px; left: 8px; max-width: 260px; background: rgba(15,17,20,.82); padding: 8px 10px; border-radius: 8px; }
+  #ui[hidden], #msg[hidden] { display: none; }
+  #ui label, #ui button, #ui select { font: inherit; color: inherit; margin: 2px 4px 2px 0; }
+  #ui button, #ui select { background: #333a42; border: 1px solid #4a525c; border-radius: 4px; padding: 2px 6px; }
+  #ui input[type=range] { width: 100%; }
+  #stats { opacity: .8; white-space: pre-line; margin-top: 4px; }
+  #msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #202428; }
+  .morph { display: flex; gap: 6px; align-items: center; }
+  .morph span { flex: 0 0 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model viewer"></canvas>
+<div id="ui" hidden>
+  <div><select id="clip" aria-label="Animation clip"></select>
+    <button id="play" type="button">Pause</button></div>
+  <input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Animation time">
+  <div>
+    <button data-view="front" type="button">Front</button><button data-view="left" type="button">Left</button>
+    <button data-view="back" type="button">Back</button><button data-view="top" type="button">Top</button>
+    <button data-view="iso" type="button">Iso</button>
+  </div>
+  <label><input id="wire" type="checkbox"> wireframe</label>
+  <label><input id="skel" type="checkbox"> skeleton</label>
+  <label><input id="grid" type="checkbox" checked> grid</label>
+  <div id="morphs"></div>
+  <div id="stats"></div>
+</div>
+<div id="msg" hidden></div>
+
+<script>
+// Import map is created here so ?three_base= can redirect to a local copy. It must run before the module below.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var base = q.get('three_base') || 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
+  if (base.slice(-1) !== '/') base += '/';
+  var s = document.createElement('script');
+  s.type = 'importmap';
+  s.textContent = JSON.stringify({ imports: { 'three': base + 'build/three.module.js', 'three/addons/': base + 'examples/jsm/' } });
+  document.head.appendChild(s);
+  window.__THREE_BASE = base;
+  if (q.get('capture') === '1') {   // watchdog: report a clear error instead of leaving capture tools waiting
+    setTimeout(function () {
+      if (!window.__READY) {
+        window.__ERROR = 'Viewer did not become ready: three.js or the model failed to load (no network for the CDN? wrong three_base? no WebGL?).';
+        window.__READY = true;
+      }
+    }, 8000);
+  }
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const capture = q.get('capture') === '1';
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fail(text) {
+  const m = $('msg');
+  m.hidden = false;
+  m.textContent = text;
+  window.__ERROR = text;
+  window.__READY = true; // let capture tools stop waiting; they must check window.__ERROR
+}
+
+function webglAvailable() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }
+  catch (e) { return false; }
+}
+if (!webglAvailable()) {
+  fail('WebGL is not available in this browser or environment, so the 3D view cannot be shown. ' +
+       'Try another browser, enable hardware acceleration, or view a static image instead.');
+} else {
+  start();
+}
+
+function start() {
+  const canvas = $('c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: capture });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#' + (q.get('bg') || '202428'));
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 1000);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = !capture;
+
+  if ((q.get('light') || 'studio') === 'studio') {
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    key.position.set(3, 5, 4);
+    scene.add(key);
+  } else {
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2.2));
+  }
+
+  const grid = new THREE.GridHelper(10, 20, 0x555b63, 0x3a4047);
+  grid.visible = q.get('grid') !== '0' && !capture;
+  scene.add(grid);
+
+  const loader = new GLTFLoader();
+  const base = window.__THREE_BASE;
+  loader.setDRACOLoader(new DRACOLoader().setDecoderPath(base + 'examples/jsm/libs/draco/gltf/'));
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.setKTX2Loader(new KTX2Loader().setTranscoderPath(base + 'examples/jsm/libs/basis/').detectSupport(renderer));
+
+  let mixer = null, actions = [], current = null, root = null, skelHelper = null, playing = !reduceMotion && !capture;
+  const meshes = [];
+
+  const modelUrl = q.get('model');
+  if (!modelUrl) { fail('No model given. Open this page with ?model=path/to/model.glb (served over http).'); return; }
+
+  loader.load(modelUrl, (gltf) => {
+    root = gltf.scene;
+    scene.add(root);
+    root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    if (q.get('wire') === '1') setWire(true);
+    skelHelper = new THREE.SkeletonHelper(root);
+    skelHelper.visible = q.get('skeleton') === '1';
+    scene.add(skelHelper);
+    frame(q.get('view') || 'iso');
+    setupAnimation(gltf);
+    setupMorphs();
+    stats(gltf);
+    if (!capture) $('ui').hidden = false;
+    let n = 0;
+    const warm = () => { render(); if (++n < 3) requestAnimationFrame(warm); else { window.__READY = true; document.title = 'READY'; } };
+    requestAnimationFrame(warm);
+  }, undefined, (err) => {
+    fail('Could not load "' + modelUrl + '": ' + (err && err.message ? err.message : err) +
+         '. Check the path, serve the page over http (not file://), and that required decoders are reachable.');
+  });
+
+  function frame(view) {
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const r = Math.max(size.x, size.y, size.z) || 1;
+    const dist = (r / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.6;
+    const presets = { front: [0, 8], back: [180, 8], left: [-90, 8], right: [90, 8], top: [0, 89], iso: [35, 25] };
+    let az, el;
+    if (presets[view]) [az, el] = presets[view];
+    else { const p = view.split(',').map(Number); az = p[0] || 0; el = p[1] || 0; }
+    const a = THREE.MathUtils.degToRad(az), e = THREE.MathUtils.degToRad(el);
+    camera.position.set(c.x + dist * Math.sin(a) * Math.cos(e), c.y + dist * Math.sin(e), c.z + dist * Math.cos(a) * Math.cos(e));
+    camera.near = dist / 100; camera.far = dist * 100; camera.updateProjectionMatrix();
+    controls.target.copy(c); controls.update();
+    grid.position.y = box.min.y;
+  }
+
+  function setupAnimation(gltf) {
+    const sel = $('clip');
+    const clips = gltf.animations || [];
+    clips.forEach((cl, i) => { const o = document.createElement('option'); o.value = i; o.textContent = cl.name || ('clip ' + i); sel.appendChild(o); });
+    if (!clips.length) { sel.hidden = true; $('play').hidden = true; $('time').hidden = true; return; }
+    mixer = new THREE.AnimationMixer(root);
+    actions = clips.map((cl) => mixer.clipAction(cl));
+    const want = q.get('anim');
+    let idx = 0;
+    if (want === 'none') idx = -1;
+    else if (want !== null) { const byName = clips.findIndex((c) => c.name === want); idx = byName >= 0 ? byName : (Number.isInteger(+want) ? +want : 0); }
+    if (idx >= 0 && idx < clips.length) select(idx);
+    const t = q.get('t');
+    if (t !== null && current) { playing = false; current.paused = true; mixer.setTime(+t); }
+    sel.onchange = () => select(+sel.value);
+    $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+    $('play').textContent = playing ? 'Pause' : 'Play';
+    $('time').oninput = () => { playing = false; $('play').textContent = 'Play'; if (current) { current.paused = true; mixer.setTime(+$('time').value * current.getClip().duration); } };
+  }
+
+  function select(i) {
+    if (current) current.stop();
+    current = actions[i];
+    $('clip').value = i;
+    current.reset().play();
+    mixer.update(0);
+  }
+
+  function setupMorphs() {
+    const box = $('morphs');
+    meshes.forEach((m) => {
+      if (!m.morphTargetDictionary) return;
+      Object.entries(m.morphTargetDictionary).forEach(([name, i]) => {
+        const row = document.createElement('div'); row.className = 'morph';
+        const lab = document.createElement('span'); lab.textContent = name; lab.title = name;
+        const s = document.createElement('input'); s.type = 'range'; s.min = 0; s.max = 1; s.step = 0.01; s.value = m.morphTargetInfluences[i] || 0;
+        s.setAttribute('aria-label', 'Morph target ' + name);
+        s.oninput = () => { m.morphTargetInfluences[i] = +s.value; };
+        row.append(lab, s); box.appendChild(row);
+      });
+    });
+  }
+
+  function setWire(on) { meshes.forEach((m) => { (Array.isArray(m.material) ? m.material : [m.material]).forEach((mt) => { mt.wireframe = on; }); }); }
+
+  function stats(gltf) {
+    let tris = 0, bones = 0, verts = 0;
+    meshes.forEach((m) => { const g = m.geometry; verts += g.attributes.position.count; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; if (m.skeleton) bones = Math.max(bones, m.skeleton.bones.length); });
+    const info = { triangles: Math.round(tris), vertices: verts, meshes: meshes.length, bones, clips: (gltf.animations || []).map((a) => a.name) };
+    window.__INFO = info;
+    $('stats').textContent = 'tris ' + info.triangles + ' · verts ' + verts + '\nmeshes ' + meshes.length + ' · bones ' + bones + ' · clips ' + info.clips.length;
+  }
+
+  document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => frame(b.dataset.view); });
+  $('wire').onchange = (e) => setWire(e.target.checked);
+  $('skel').onchange = (e) => { if (skelHelper) skelHelper.visible = e.target.checked; };
+  $('grid').onchange = (e) => { grid.visible = e.target.checked; };
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+  }
+  function render() { resize(); renderer.render(scene, camera); }
+
+  const clock = new THREE.Clock();
+  function tick() {
+    const dt = clock.getDelta();
+    if (mixer && playing && !capture) { mixer.update(dt); if (current) $('time').value = (current.time % current.getClip().duration) / current.getClip().duration; }
+    controls.update();
+    render();
+    requestAnimationFrame(tick);
+  }
+  if (!capture) tick();
+  window.addEventListener('resize', render);
+}
+</script>
+</body>
+</html>

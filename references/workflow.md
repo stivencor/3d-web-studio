@@ -1,0 +1,66 @@
+# Workflow: reference -> analysis -> reconstruction -> verification -> delivery
+
+Read this first on any task that starts from an image, a video, or an existing model.
+Contents: 0 Setup · 1 Intake · 2 Analyze · 3 Route · 4 Build · 5 Verify loop · 6 Deliver · Report template
+
+## 0. Setup (always)
+Run `python3 scripts/env_check.py`. The result decides which routes exist in THIS environment
+(video frames, metrics, headless render, optimization, Blender). Plan only with what is available and
+say so when a capability is missing. Skipping this is how agents promise a render they cannot produce.
+
+## 1. Intake (ask only what changes the work)
+Settle these four things. Infer what the request already answers; ask the rest in ONE short message.
+1. **Mode**: *Follow* (reproduce the reference/design faithfully, no creative changes) or *Improve*
+   (reproduce, then propose improvements). Default when unclear: ask. Even in Improve mode, nothing is
+   applied without approval (see `improvements.md`).
+2. **Target**: web page section, product viewer, game asset, visualization, or just the model file.
+3. **Engine**: Three.js by default; R3F/Babylon/PlayCanvas/model-viewer if the project uses them
+   (`engine-translation.md`).
+4. **Audience/device**: desktop only or mobile too (sets budgets, `performance-a11y.md`).
+If the reference is someone else's copyrighted character, logo or product and the result will be
+published, mention it once and ask about usage rights; do not present a copy as an original.
+
+## 2. Analyze the reference
+Follow `reference-analysis.md`. Output a table where every finding is tagged **measured**, **inferred**
+or **unknown**. One image = one viewpoint: depth, back side and thickness are inferred, say so.
+
+## 3. Route
+- Existing model (.glb/.gltf): inspect + validate first (`glb_inspect.py`, `glb_validate.py`).
+  Other formats: `tool-routing.md` (convert to glTF).
+- Rig/animation needed: `rigging-router.md` classifies the object (mechanical / humanoid / creature)
+  and picks the route and the confidence layer.
+- Reconstruction: **interpretive by default** (primitives, procedural geometry, shaders, lights built in
+  code from the analysis). **Faithful** (photogrammetry, splats, image-to-3D) only if the user wants it AND
+  tools/services are actually available (`faithful-reconstruction.md`).
+
+## 4. Build
+- Interpretive: decompose the reference into parts (see analysis table), build with Three.js or with
+  `glb_build_rig.py` when a rig/animation is needed, apply palette and materials from the analysis.
+- Start from `assets/viewer-template.html` to view results; never leave the user without a way to open them.
+- Keep the result editable: named nodes, named materials, parameters at the top of the file.
+
+## 5. Verify loop (max 5 iterations, default 3)
+Each round:
+1. Render: `python3 scripts/capture.py model.glb --out shots/ --views front,left,top,iso`
+   (if no browser: say "I could not verify visually", give the user the viewer command, ask for a screenshot).
+2. Compare the render with the reference using the checklist in `reference-analysis.md`.
+   If Pillow exists, add `scripts/compare_images.py` numbers as SUPPORT, never as a verdict.
+3. Validate the file: `glb_validate.py` (errors must be zero before delivery).
+4. Write the round report (template below), fix the largest differences, repeat.
+Stop when the checklist shows no major differences or the iteration limit is reached; then list what still
+differs. Do not keep polishing silently past the limit.
+
+## 6. Deliver
+- Files + how to open them (one command). State confidence layer (core / guided / best effort).
+- State what is measured vs inferred, what could not be verified, and any automatic corrections
+  (with the change-log ids so they can be undone).
+- Improvement proposals as a numbered list (`improvements.md`). Reply in the user's language.
+
+## Round report template
+```
+Round N/limit
+Changed: <what you changed since last round>
+Still differs: <silhouette | proportions | palette | materials | lighting | composition> -> <detail>
+Measured: <numbers from tools>   Inferred: <what the reference could not show>
+Verification: <render + checklist | file validation only | not verified (reason)>
+```

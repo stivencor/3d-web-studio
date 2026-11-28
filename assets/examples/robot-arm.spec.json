@@ -1,0 +1,35 @@
+{
+  "name": "robot-arm",
+  "mode": "skin",
+  "joints": [
+    {"name": "root", "parent": null, "translation": [0, 0, 0]},
+    {"name": "turret", "parent": "root", "translation": [0, 0.2, 0]},
+    {"name": "shoulder", "parent": "turret", "translation": [0, 0.3, 0]},
+    {"name": "elbow", "parent": "shoulder", "translation": [0, 0.8, 0]},
+    {"name": "wrist", "parent": "elbow", "translation": [0, 0.7, 0]},
+    {"name": "claw_l", "parent": "wrist", "translation": [0.1, 0.1, 0]},
+    {"name": "claw_r", "parent": "wrist", "translation": [-0.1, 0.1, 0]}
+  ],
+  "parts": [
+    {"name": "base", "joint": "root", "shape": "cylinder", "radius": 0.5, "height": 0.2, "offset": [0, 0.1, 0], "color": "#2b2f3a", "metallic": 0.7, "roughness": 0.4},
+    {"name": "turret_body", "joint": "turret", "shape": "cylinder", "radius": 0.3, "height": 0.3, "offset": [0, 0.1, 0], "color": "#e8a33d", "metallic": 0.3, "roughness": 0.5},
+    {"name": "upper_arm", "joint": "shoulder", "shape": "box", "size": [0.2, 0.8, 0.2], "offset": [0, 0.4, 0], "color": "#e8a33d", "metallic": 0.3, "roughness": 0.5},
+    {"name": "lower_arm", "joint": "elbow", "shape": "box", "size": [0.16, 0.7, 0.16], "offset": [0, 0.35, 0], "color": "#c9d1d9", "metallic": 0.8, "roughness": 0.35},
+    {"name": "wrist_ball", "joint": "wrist", "shape": "sphere", "radius": 0.12, "color": "#2b2f3a", "metallic": 0.7, "roughness": 0.4},
+    {"name": "claw_l_finger", "joint": "claw_l", "shape": "box", "size": [0.05, 0.25, 0.05], "offset": [0, 0.125, 0], "color": "#c9d1d9", "metallic": 0.8, "roughness": 0.35},
+    {"name": "claw_r_finger", "joint": "claw_r", "shape": "box", "size": [0.05, 0.25, 0.05], "offset": [0, 0.125, 0], "color": "#c9d1d9", "metallic": 0.8, "roughness": 0.35}
+  ],
+  "animations": [
+    {"name": "work", "duration": 4, "fps": 30, "loop": true, "tracks": [
+      {"joint": "turret", "path": "rotation", "type": "spin", "axis": [0, 1, 0], "turns": 1},
+      {"joint": "shoulder", "path": "rotation", "type": "oscillate", "axis": [0, 0, 1], "amplitude_deg": 25, "cycles": 1},
+      {"joint": "elbow", "path": "rotation", "type": "oscillate", "axis": [0, 0, 1], "amplitude_deg": 40, "cycles": 2, "phase_deg": 90},
+      {"joint": "claw_l", "path": "rotation", "type": "oscillate", "axis": [0, 0, 1], "amplitude_deg": 20, "cycles": 4},
+      {"joint": "claw_r", "path": "rotation", "type": "oscillate", "axis": [0, 0, 1], "amplitude_deg": -20, "cycles": 4}
+    ]},
+    {"name": "idle", "duration": 3, "fps": 30, "loop": true, "tracks": [
+      {"joint": "shoulder", "path": "rotation", "type": "oscillate", "axis": [0, 0, 1], "amplitude_deg": 4, "cycles": 1},
+      {"joint": "wrist", "path": "rotation", "type": "oscillate", "axis": [1, 0, 0], "amplitude_deg": 6, "cycles": 2}
+    ]}
+  ]
+}

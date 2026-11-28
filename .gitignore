@@ -1,0 +1,26 @@
+# graphify output (local analysis, not part of the skill)
+graphify-out/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Generated outputs from skill runs
+shots/
+frames/
+*.render.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# node (if the user installs three locally for the viewer)
+node_modules/

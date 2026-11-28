@@ -1,0 +1,29 @@
+{
+  "name": "windmill",
+  "mode": "nodes",
+  "joints": [
+    {"name": "tower_root", "parent": null, "translation": [0, 0, 0]},
+    {"name": "hub", "parent": "tower_root", "translation": [0, 2.2, 0.35]},
+    {"name": "blade_0", "parent": "hub", "rotation_deg": [0, 0, 0]},
+    {"name": "blade_1", "parent": "hub", "rotation_deg": [0, 0, 90]},
+    {"name": "blade_2", "parent": "hub", "rotation_deg": [0, 0, 180]},
+    {"name": "blade_3", "parent": "hub", "rotation_deg": [0, 0, 270]}
+  ],
+  "parts": [
+    {"name": "tower", "joint": "tower_root", "shape": "cone", "radius": 0.45, "height": 2.2, "offset": [0, 1.1, 0], "color": "#d9d2c3", "roughness": 0.8},
+    {"name": "cap", "joint": "tower_root", "shape": "box", "size": [0.5, 0.5, 0.8], "offset": [0, 2.2, 0.1], "color": "#8a4b3a", "roughness": 0.7},
+    {"name": "hub_cap", "joint": "hub", "shape": "sphere", "radius": 0.14, "color": "#3b3b3b", "metallic": 0.6, "roughness": 0.4},
+    {"name": "blade_0_mesh", "joint": "blade_0", "shape": "box", "size": [0.22, 1.2, 0.03], "offset": [0, 0.75, 0], "color": "#f2efe6", "roughness": 0.6},
+    {"name": "blade_1_mesh", "joint": "blade_1", "shape": "box", "size": [0.22, 1.2, 0.03], "offset": [0, 0.75, 0], "color": "#f2efe6", "roughness": 0.6},
+    {"name": "blade_2_mesh", "joint": "blade_2", "shape": "box", "size": [0.22, 1.2, 0.03], "offset": [0, 0.75, 0], "color": "#f2efe6", "roughness": 0.6},
+    {"name": "blade_3_mesh", "joint": "blade_3", "shape": "box", "size": [0.22, 1.2, 0.03], "offset": [0, 0.75, 0], "color": "#f2efe6", "roughness": 0.6}
+  ],
+  "animations": [
+    {"name": "spin", "duration": 6, "fps": 30, "loop": true, "tracks": [
+      {"joint": "hub", "path": "rotation", "type": "spin", "axis": [0, 0, 1], "turns": 1}
+    ]},
+    {"name": "sway", "duration": 5, "fps": 24, "loop": true, "tracks": [
+      {"joint": "tower_root", "path": "rotation", "type": "oscillate", "axis": [0, 0, 1], "amplitude_deg": 1.5, "cycles": 1}
+    ]}
+  ]
+}

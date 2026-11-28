@@ -1,0 +1,64 @@
+# Reference analysis (image or video)
+
+Contents: What a reference can and cannot give · Image · Video · Checklist · Findings table · Questions to ask · Using metrics
+
+## What a reference can and cannot give
+- **One image** = one viewpoint under one lighting. Visible silhouette, colors, proportions *as seen in
+  perspective*, apparent materials. NOT available: back side, true depth/thickness, hidden joints,
+  real scale. Anything about those is a guess: label it **inferred**.
+- **Several images / a video** add viewpoints, so depth and the back become partly measurable, but only for
+  what the frames actually show.
+- Perspective distorts proportions (wide-angle lenses, foreshortening). Say when proportions may be skewed.
+- Lighting is baked into photos: separate "color of the object" from "color of the light" and flag the doubt.
+
+## Image
+1. View it fully (zoom into details if the tool allows). Note format, aspect, background (uniform or not).
+2. Identify the object class and the parts. List parts from large to small.
+3. Estimate proportions as ratios between parts (e.g. head:body = 1:3), not absolute units.
+4. Record the palette (3-6 dominant colors, hex) and what is flat color vs gradient vs texture.
+5. Materials: matte/glossy/metal/glass/emissive/fabric. Cue: highlights, reflections, softness.
+6. Lighting: key direction, softness, color temperature, rim light, shadows, environment.
+7. Camera: apparent focal length (flat vs wide), height, framing.
+
+## Video
+1. `python3 scripts/extract_frames.py clip.mp4 --out frames/ --count 12` (uniform) or `--mode scene` for cuts
+   or turnarounds. Exit code 3 = no ffmpeg/OpenCV: ask the user for frames; do not pretend you saw the video.
+2. Pick the 4-8 frames that show the most different viewpoints/poses; ignore blurred or duplicate ones.
+3. Analyze each as an image, then merge: which parts are confirmed from several angles (measured),
+   which come from one frame (single-view), which are never visible (inferred).
+4. Motion: describe what moves (part, axis, range, rhythm, loop or not). Frames are samples; motion between
+   them is unobserved. If motion matters, ask for the intended speed/loop.
+5. A video does NOT give you captured animation data. Reproducing the motion is a manual/procedural
+   re-creation (see `animation.md`); markerless motion capture is out of scope unless the user supplies a tool.
+
+## Checklist (used for analysis AND for every verification round)
+| Item | Look at | Typical failure |
+|---|---|---|
+| Silhouette | outline from the same camera angle | missing/extra parts, wrong stance |
+| Proportions | ratios between parts | stretched limbs, wrong head size |
+| Palette | dominant colors, contrast | saturation too high, wrong hue |
+| Materials | roughness/metalness, transparency, emissive | everything looks like plastic |
+| Lighting | direction, softness, shadows, environment | flat lighting, wrong mood |
+| Composition | framing, camera angle, background | object too small/cropped |
+| Motion (if any) | axes, range, timing, loop seam | popping at the loop, wrong axis |
+
+## Findings table (produce this before building)
+```
+| Part / property | Value | Source |
+| body width:height | 1 : 1.6 | measured (single view, perspective ~wide) |
+| back side | symmetric, plain | inferred |
+| main color | #c83c3c | measured (photo lighting warm; true color uncertain) |
+| arm motion | swings +-25 deg around Z, ~2 s loop | measured from frames 3-7 |
+```
+Sources are exactly: **measured**, **inferred**, **unknown**. Never write an inferred value as if measured.
+
+## Questions worth asking (only when the answer changes the build)
+- "Is this a faithful copy or a starting point?" (mode)
+- "Do you know the real size or the part that must stay exact?"
+- "What does the back look like, or should I mirror/simplify it?"
+- "Should it move? Which parts, loop or one-shot?"
+
+## Using metrics (`compare_images.py`)
+Needs Pillow. Compare reference vs render **from the same framing and on a plain background** or the
+silhouette/palette numbers are unreliable (the script warns). IoU/SSIM/palette overlap tell you WHERE to
+look; they cannot see depth, material quality or mood. A high score never replaces the checklist.

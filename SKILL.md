@@ -1,0 +1,83 @@
+---
+name: 3d-web-studio
+description: Web 3D design, reconstruction and improvement from an image, video, design or existing 3D model (diseño 3D web, reconstruir, recrear, mejorar, modelo 3D). Use whenever the user wants to rebuild or follow a visual reference in 3D for the web, inspect or edit GLB/glTF files, work with meshes, materials, bones/rigging/skeleton (huesos, rig), animations, morph targets, or build Three.js, React Three Fiber, Babylon, PlayCanvas or model-viewer scenes, even if they do not say "3D" explicitly (e.g. "recréalo en 3D", "anima este modelo", "optimiza este glb", "analiza esta imagen y hazla en three.js"). Covers analysis, reconstruction, rigging, animation, verification and improvement proposals. Reply in the user's language.
+compatibility: Core scripts need only Python 3.8+ (standard library; tested on 3.12). Optional - ffmpeg or OpenCV (video), Pillow (image metrics), a headless browser (renders), Node/Blender/gltf-transform (heavy optimization, conversion). Missing tools are detected and reported, never assumed.
+---
+
+# 3D Web Studio
+
+Turns a visual reference (image, video, design, or an existing 3D file) into a working web 3D result, verifies
+it, and proposes improvements. It works with any agent that can read images and run Python; every optional
+capability degrades with a clear message instead of failing silently.
+
+**Language**: always reply in the language the user writes in. This file and the references are in English
+because API and 3D terms are; that does not change the language of your answers.
+
+## Step 0 - Know your environment (always)
+```
+python3 scripts/env_check.py
+```
+It reports which routes exist here (video frames, image metrics, headless render, optimization, Blender, network).
+Plan only with what is available. If something needed is missing, say what, and use the fallback it names.
+Run scripts from this skill's folder (paths below are relative to it).
+
+## Step 1 - Settle the mode and the basics
+Ask ONE short message only for what the request does not already answer (details: `references/workflow.md`):
+- **Follow** (reproduce faithfully) or **Improve** (reproduce, then propose changes)?
+- Target (page section, product viewer, game asset, visualization), engine (default Three.js), mobile or desktop.
+Do not interrogate. If the user already said enough, start.
+
+## Rules that define this skill (and why)
+1. **Measured vs inferred.** Tag every finding about the reference as *measured*, *inferred* or *unknown*. A single image
+   shows one viewpoint; depth and the back are guesses. Stating guesses as facts is the most common way these results mislead.
+2. **Never claim a verification you did not do.** Visual check = a real render compared with the reference. If no browser or
+   render is possible say "I could not verify visually" and ask for a screenshot. File validation is not visual verification.
+3. **Improvements are proposed, never applied without approval** (numbered list, user picks). Exceptions: defects in what
+   YOU built this session are fixed automatically, logged and reported. Unsure whether you made it? Treat it as existing and propose.
+   Details and formats: `references/improvements.md`. "Approve-all" mode exists only if the user switches it on.
+4. **Every automatic change is reversible**: use `--in-place` of `glb_edit.py` or `change_log.py snapshot` first. Report the ids.
+5. **Say which confidence layer you are in**: *Core* (tested: GLB inspect/validate/edit, parts-based rigs, code animation),
+   *Guided* (humanoid rigs, retargeting, engine translation), *Best effort* (creatures, auto-rigging, photogrammetry/splats/image-to-3D).
+6. **Ask before sending the user's files to any external service**, and never install software unasked.
+7. **Verification loop is bounded**: 3 rounds by default, 5 max, one report per round (template in `workflow.md`), then stop and list what still differs.
+
+## Routing - what to read for which task
+| Situation | Read |
+|---|---|
+| Any task from a reference | `references/workflow.md` (phases, loop, report template) |
+| Analyzing an image or video | `references/reference-analysis.md` (checklist, findings table, frames) |
+| Choosing engine/tools/formats, converting FBX/OBJ/USD | `references/tool-routing.md` |
+| Opening, understanding, repairing a .glb/.gltf | `references/glb-format.md` |
+| Needs bones, skeleton, rig (classify the object first) | `references/rigging-router.md` |
+| Creating or editing animation, morphs, playback code | `references/animation.md` |
+| User wants improvements or asks "make it better" | `references/improvements.md` |
+| Project uses React/Babylon/PlayCanvas/model-viewer | `references/engine-translation.md` |
+| Speed, mobile, accessibility, fallbacks | `references/performance-a11y.md` |
+| User wants an exact mesh from photos/video/AI | `references/faithful-reconstruction.md` |
+Read only what the task needs; each file has a contents line at the top.
+
+## Scripts (Python standard library unless noted; all support `--help`)
+| Script | Use | Needs |
+|---|---|---|
+| `env_check.py` | detect tools and capabilities | - |
+| `glb_inspect.py FILE [--json]` | nodes, meshes, bones, clips, morphs, textures, budgets | - |
+| `glb_validate.py FILE [--json]` | structure, skin, weights, animation, normals; exit 1 on errors | - |
+| `glb_edit.py CMD FILE (--out F or --in-place)` | rename, trim clips, materials, repairs, prune | - |
+| `glb_build_rig.py SPEC -o OUT.glb` | parts-based rig + procedural animation (`--example robot-arm`) | - |
+| `change_log.py` | snapshot / list / revert changes | - |
+| `extract_frames.py VIDEO --out DIR` | frames from a video (exit 3 = capability missing) | ffmpeg or OpenCV |
+| `compare_images.py REF RENDER` | supporting metrics, diff sheet (exit 3 = missing) | Pillow |
+| `capture.py MODEL --out DIR` | headless renders of `assets/viewer-template.html` | browser (+ network or local three) |
+`assets/viewer-template.html` is a single-file three.js viewer (clips, morph sliders, skeleton, capture mode, WebGL fallback).
+Serve it over http; for offline use `?three_base=` with a local three package. Exit codes: 0 ok, 1 validation errors, 2 error, 3 capability missing.
+
+## Core loop in one screen
+1. `env_check` -> intake -> analysis table (measured/inferred/unknown).
+2. Existing model: `glb_inspect` + `glb_validate` first. Reference only: build interpretively (Three.js code, or `glb_build_rig` when a rig/animation is needed).
+3. Render (`capture.py`) -> compare with checklist (+ metrics as support) -> validate -> round report -> fix -> repeat (bounded).
+4. Deliver: files, one command to open them, confidence layer, measured/inferred, unverified items, auto-corrections with undo ids, numbered improvement proposals.
+
+## When something cannot be done
+Say it plainly, name the cause, offer the fallback: no ffmpeg -> ask for frames; no browser -> ask for a screenshot;
+no Blender -> stay in glTF or ask for an export; no GPU/service for faithful reconstruction -> interpretive recreation.
+A smaller honest result beats a large claimed one.
