@@ -45,6 +45,7 @@ Do not interrogate. If the user already said enough, start.
    *Guided* (humanoid rigs, retargeting, engine translation), *Best effort* (creatures, auto-rigging, photogrammetry/splats/image-to-3D).
 6. **Ask before sending the user's files to any external service**, and never install software unasked.
 7. **Verification loop is bounded**: 3 rounds by default, 5 max, one report per round (template in `workflow.md`), then stop and list what still differs.
+8. **If you build it, it must read as it**: every object the copy names passes the name test in the render (a buzo reads as a buzo at the default camera), and the copy describes only what the render shows. From-scratch scenes declare their realism level (L0-L4, `from-scratch.md`) and never claim physics they did not build.
 
 ## Routing - what to read for which task
 | Situation | Read |
