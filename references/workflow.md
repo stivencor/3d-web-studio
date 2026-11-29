@@ -38,8 +38,11 @@ or **unknown**. One image = one viewpoint: depth, back side and thickness are in
   first -> grow -> verify each increment).
 
 ## 4. Build
-- Interpretive: decompose the reference into parts (see analysis table), build with Three.js or with
-  `glb_build_rig.py` when a rig/animation is needed, apply palette and materials from the analysis.
+- Interpretive: decompose the reference into parts (see analysis table). Build each PART (geometry
+  class, material, thickness, anchor - the discipline in `from-scratch.md` "Integral decomposition")
+  with Three.js or with `glb_build_rig.py` when a rig/animation is needed, then ASSEMBLE with measured
+  contact and consistent axes ("Assembly and spatial coherence"). Apply palette and materials from the
+  analysis - per part, not one flat material.
 - Start from `assets/viewer-template.html` to view results; never leave the user without a way to open them.
 - Keep the result editable: named nodes, named materials, parameters at the top of the file.
 

@@ -1,6 +1,20 @@
 # Changelog
 
 ## Unreleased
+- 3D modeling craft raise (from acceptance test #2, same architecture):
+  - `references/from-scratch.md` gains **Integral decomposition** (function -> parts list -> per-part
+    geometry/material/thickness/anchor -> assembly; a missing part is a bug, not a simplification),
+    **Assembly and spatial coherence** (measured contact, axis discipline, DoubleSide interiors,
+    instanced anchor math, verified motion, AABBs from the real footprint), and **Mesh, detail and
+    material quality** (topology/density, bevels and real thickness, normals after deformation,
+    overlap epsilon, organic vs rigid, object-native details, per-part materials, contact shadows).
+  - New realism rung **L2.5 (detail pass)**; "Optimize, never amputate" rule in Quality bars.
+  - `references/workflow.md` Build: every part built and assembled per the same discipline.
+  - `references/rigging-router.md` Route M: pivots first, but finished geometry per part.
+  - `references/performance-a11y.md` / `improvements.md`: simplification must pass the
+    recognizability gate; LOD/instancing before deletion.
+  - `references/glb-format.md` Pitfalls: double-sided interiors, normals after vertex deformation.
+  - SKILL.md Rule 8 extended: integral decomposition, measured assembly, verified realism and motion.
 - Acceptance test #1 ("landing 3D interactiva para un almacén de ropa", no reference) exposed two gaps
   in the from-scratch route; both are now covered in `references/from-scratch.md`:
   - **Recognizability gate**: name test before delivery (would a stranger name each object correctly?),

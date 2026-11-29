@@ -13,6 +13,8 @@ Unsure between classes? Ask one question ("is it a human-shaped character or a p
 
 ## Route M: mechanical / prop (reliable)
 1. List moving parts and their pivots (axis, range). Everything that moves independently is a joint.
+   The list is also the decomposition: shells, structure, fasteners. Pivots come first, but every part
+   still needs finished geometry (thickness, bevels, its own material) - a pivot-exact box is not a model.
 2. Write a spec for `scripts/glb_build_rig.py` (fields in `animation.md`): joints with pivot positions, parts attached
    to joints, animations as tracks. `mode: "nodes"` when parts are rigid and separate (simplest, cheapest),
    `mode: "skin"` when you want real bones (needed for runtime retargeting/IK or one merged mesh).
