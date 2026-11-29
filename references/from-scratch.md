@@ -16,6 +16,11 @@ No image, video, design or existing model: the user asks for an interactive 3D p
 4. **Device and budget**: desktop only or mobile too (numbers in `performance-a11y.md`).
 5. **Realism expected**: "looks fine" (L1) or "looks real" (L2-L3)? Never promise L4 without asking (see
    the ladder below). Default target: L3 for web scenes.
+6. **The reference exists even when the user does not send one**: if the build has no reference file,
+   RESEARCH the real object first (product photos, specs, the real thing if the user has it nearby),
+   save the images to `refs/` in the project, and build against them. Building "from imagination"
+   and comparing against nothing is how a room ends up as generic boxes - the reference is a step of
+   the method, not an optional input (see `reference-analysis.md` "No reference yet").
 
 ## The base loop (same discipline as `workflow.md`, different start)
 1. Run `env_check.py` first (browser for renders, node for tooling, network for CDN vs local three).
@@ -41,6 +46,29 @@ Never interpret an object as one simplified figure. Before writing geometry, dis
    part. Non-protagonist details (the inside of a pocket, the back of a sign) still get built when a
    camera can see them.
 Complexity must be justified by the object, never by a simplification of the process.
+
+### The parts table (mandatory before geometry)
+Every object that has more than ONE material or function gets a table, filled BEFORE any mesh code:
+| part | geometry class | material | real section/thickness | attaches to | detail level |
+|---|---|---|---|---|---|
+| 5 wheels (one braked) | rigid, lathe/cylinder | hard plastic + rubber rim | 6 cm | star base, 3 axes | hero |
+| star base | rigid, extruded 5-arm star | nylon + metal core | 3 cm | gas column | hero |
+| gas column + cover | cylinder + plastic shroud | steel + ABS | 5 cm | seat pan | hero |
+| seat pan + cushion | rounded box + slight organic | fabric over foam | 6 cm foam | column | hero |
+| backrest + lumbar pillows | curved extrusion (s-shaped) | mesh fabric | 4 cm | seat frame | hero |
+| 2 armrests | box + padded top + plastic end | plastic + PU | 4 x 8 cm | seat frame | prop |
+A worked second example - a desk PC: case (steel, tempered glass panel) + 3 RGB fans + PSU shroud +
+3 monitors (bezel, stand, base, cable) + keyboard + mouse + mousepad + headphones + mic on a boom arm
++ cable management. Same table, same rules. A single-material box with a name on it is a SIGN, not an
+object - if the table has one row, the object was not really looked at.
+
+### Detail ladder (where the "smallest detail" goes)
+- **Hero objects** (the thing the scene is about, first thing the camera sees): the full table plus
+  micro-details - fasteners, seams, cables with slack, brand marks, screws, ribs, wear. This is where
+  "down to the smallest detail" is owed.
+- **Props** (secondary objects): silhouette + material + the 2-3 details that identify them.
+- **Background** (distant or small): silhouette + material; no micro-detail (invisible = wasted polys).
+The ladder is stated in the delivery so the user knows what was built at what level.
 
 ## Assembly and spatial coherence (verify with numbers, not by eye)
 - **Contact**: every part either rests on a surface or is attached to another part - MEASURED, not

@@ -1,6 +1,6 @@
 # Reference analysis (image or video)
 
-Contents: What a reference can and cannot give · Several views of the same space · Image · Video · Checklist · How to compare a render · Findings table · Questions to ask · Using metrics
+Contents: What a reference can and cannot give · No reference yet (acquire it) · Several views of the same space · Image · Video · Room-scale · Checklist · How to compare a render · Findings table · Questions to ask · Using metrics
 
 ## What a reference can and cannot give
 - **One image** = one viewpoint under one lighting. Visible silhouette, colors, proportions *as seen in
@@ -25,10 +25,28 @@ When the reference is 2+ photos of the SAME room from different sides (a common 
 5. **Distances** between elements are measured only within one photo's perspective; across photos they
    are inferred until the shared elements anchor them.
 
+## No reference yet (acquire it before building)
+When the request has NO image/video/model attached and the result must look like a real thing:
+1. **Research**: search for the real object (product photos, official specs, the manufacturer's page)
+   or ask the user to photograph the real one. Save what you find to `refs/` in the project as files.
+2. **Tag the acquired reference**: mark in the findings table which properties are measured (visible
+   in the found photos) and which stay inferred (angles nobody published).
+3. **Build against it and compare against it** - the same verification loop applies. A build with no
+   reference at any point is declared as such in the delivery; it is never compared against nothing
+   and called correct.
+
 ## Image
 1. View it fully (zoom into details if the tool allows). Note format, aspect, background (uniform or not).
 2. Identify the object class and the parts. List parts from large to small.
 3. Estimate proportions as ratios between parts (e.g. head:body = 1:3), not absolute units.
+
+## Room-scale (a photo of a room, not an object)
+Analyze by zones, then by object, then by light: (a) the shell - walls, floor, ceiling, openings
+(door/window) with their materials; (b) every furniture and prop, largest to smallest, with its parts
+(the parts table of `from-scratch.md` starts here); (c) light sources - fixtures, LED strips, screens,
+lamps - with colour and direction; (d) textiles - rug, bedding, curtains - with their material and
+drape. Every object in the room gets a row in the findings table: an object with no row was not
+analyzed, and the inventory check in the comparison will fail later.
 4. Record the palette (3-6 dominant colors, hex) and what is flat color vs gradient vs texture.
 5. Materials: matte/glossy/metal/glass/emissive/fabric. Cue: highlights, reflections, softness.
 6. Lighting: key direction, softness, color temperature, rim light, shadows, environment.
