@@ -34,8 +34,9 @@ or **unknown**. One image = one viewpoint: depth, back side and thickness are in
 - Reconstruction: **interpretive by default** (primitives, procedural geometry, shaders, lights built in
   code from the analysis). **Faithful** (photogrammetry, splats, image-to-3D) only if the user wants it AND
   tools/services are actually available (`faithful-reconstruction.md`).
-- No reference (scene, 3D page or configurator from scratch): `from-scratch.md` (brief -> smallest scene
-  first -> grow -> verify each increment).
+- No reference (scene, 3D page or configurator from scratch): `from-scratch.md` (brief -> **research and
+  save the reference first if the result must look real** -> smallest scene first -> grow -> verify each
+  increment).
 
 ## 4. Build
 - Interpretive: decompose the reference into parts (see analysis table). Build each PART (geometry
@@ -43,6 +44,9 @@ or **unknown**. One image = one viewpoint: depth, back side and thickness are in
   with Three.js or with `glb_build_rig.py` when a rig/animation is needed, then ASSEMBLE with measured
   contact and consistent axes ("Assembly and spatial coherence"). Apply palette and materials from the
   analysis - per part, not one flat material.
+- Every object with more than one material or function gets its PARTS TABLE filled first
+  (`from-scratch.md`): part, geometry class, material, real section, attachment, detail level
+  (hero/prop/background). One-row tables mean the object was not really looked at.
 - Start from `assets/viewer-template.html` to view results; never leave the user without a way to open them.
 - Keep the result editable: named nodes, named materials, parameters at the top of the file.
 

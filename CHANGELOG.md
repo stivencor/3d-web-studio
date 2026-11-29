@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- Object-level realism (acceptance test #4 follow-up, same architecture):
+  - **Parts table mandatory** before geometry for every multi-material object, with a WORKED EXAMPLE
+    (gamer chair: 5 wheels, star base, gas column, seat pan, S-curve backrest, armrests, headrest
+    pillow; desk PC: case + glass panel + RGB fans, 3 monitors + stands, keyboard/mouse/headphones/
+    boom mic, cable management) - one-row tables mean the object was not really looked at.
+  - **Detail ladder** (hero = micro-details: fasteners, seams, cables, brand marks; prop = identifying
+    details; background = silhouette + material) so "the smallest detail" is owed where it is seen.
+  - **Reference acquisition**: no reference -> research the real object, save to `refs/`, build and
+    verify against it; a build with no reference at any point is declared, never compared against nothing.
+  - `references/reference-analysis.md`: "No reference yet" procedure + "Room-scale" analysis (shell ->
+    furniture with parts -> light sources -> textiles; every object gets a findings row).
+  - workflow.md Route/Build and SKILL.md Rule 8 updated with the parts table and the research-first rule.
 - Verification mechanism + interaction architecture (P0/P1 from the skill review; acceptance test #3
   follow-up):
   - **`scripts/still.py`** (new): serves a scene folder (or uses a running URL) and captures a shot
