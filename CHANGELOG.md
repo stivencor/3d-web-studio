@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Physics in three tiers + dependency protocol (user decision after test #4):
+  - **T1 grounded physics is ALWAYS mandatory**: measured rest contact, colliders from the real
+    footprint, no floats/intersections, authored motion stays coherent (wheels spin when rolling,
+    the chair settles when sat on).
+  - **T2 real-time simulation only for hero objects where it is visible** (drape, inertia, falling),
+    proposed with cost, implemented as a minimal in-house solver or a library ONLY with consent.
+  - **T3 simulation on everything is never a default** - recommendable, never unasked.
+  - **Dependency protocol**: name the package, why the in-house alternative is not enough, the cost,
+    then ASK; if declined, in-house solver or stay at T1. Rule 6 in SKILL.md points to it.
 - Object-level realism (acceptance test #4 follow-up, same architecture):
   - **Parts table mandatory** before geometry for every multi-material object, with a WORKED EXAMPLE
     (gamer chair: 5 wheels, star base, gas column, seat pan, S-curve backrest, armrests, headrest
