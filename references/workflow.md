@@ -48,10 +48,24 @@ or **unknown**. One image = one viewpoint: depth, back side and thickness are in
 
 ## 5. Verify loop (max 5 iterations, default 3)
 Each round:
-1. Render: `python3 scripts/capture.py model.glb --out shots/ --views front,left,top,iso`
-   (if no browser: say "I could not verify visually", give the user the viewer command, ask for a screenshot).
-2. Compare the render with the reference using the checklist in `reference-analysis.md`.
-   If Pillow exists, add `scripts/compare_images.py` numbers as SUPPORT, never as a verdict.
+1. Render into `shots/`:
+   - GLB/model: `python3 scripts/capture.py model.glb --out shots/ --views front,left,top,iso`.
+   - Custom scene (code-built room/page): the scene MUST expose a still mode - camera position and
+     orientation as URL parameters plus a "first frame drawn" handshake, the same pattern as
+     `assets/viewer-template.html?capture=1` (`window.__READY`). Without a still mode the same
+     viewpoint cannot be reproduced and the comparison below is not repeatable.
+   - If no browser: say "I could not verify visually", give the user the viewer command, ask for a screenshot.
+2. **Compare render against reference, shot by shot** (this is the core of the loop, not an extra):
+   - The shot list comes from the reference's own viewpoints (one still per perspective; see
+     `reference-analysis.md` "Several views of the same space"). Compare SIDE BY SIDE from the SAME
+     viewpoint - a render compared from a different angle proves nothing.
+   - Walk the checklist row by row (silhouette, proportions, palette, materials, lighting,
+     composition, motion) and tag every row **measured** (visible difference), **inferred** (cannot
+     tell from this angle) or **unknown**. A row marked "OK" without a side-by-side comparison is NOT
+     verification (Rule 2).
+   - Metrics are SUPPORT, never a verdict: `compare_images.py` needs BOTH images on disk - save the
+     reference first (including one that arrived in the chat) as a file. If it cannot be saved,
+     declare "visual comparison only" and say so in the report.
 3. Validate the file: `glb_validate.py` (errors must be zero before delivery).
 4. Write the round report (template below), fix the largest differences, repeat.
 Stop when the checklist shows no major differences or the iteration limit is reached; then list what still

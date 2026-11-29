@@ -182,8 +182,12 @@ garment, drop it, stack it) - and say what it costs.
 ## Verification
 - Render with `capture.py` (or the viewer + a screenshot request) and check composition, motion seams,
   interaction states, and the mobile layout as far as this environment allows.
-- `compare_images.py` only helps when a mock/reference exists; from scratch, the checklist is the verdict
-  and metrics are support (`reference-analysis.md` "Using metrics").
+- **Stills, not impressions**: a custom scene exposes a still mode (camera URL params + a ready
+  handshake, the pattern of `assets/viewer-template.html?capture=1`) so the same viewpoints can be
+  re-captured after each fix. Default shot list: one wide, one hero framing, one detail of the main
+  object. The round report cites the still file, not a memory of the scene.
+- If a reference/mock exists, the shot list is its viewpoints and the comparison is side by side,
+  row by row (`reference-analysis.md` "How to compare"); `compare_images.py` numbers are support only.
 - Performance claims ("smooth on mobile") require a measurement on the target device. Without one, say
   "not measured on mobile" - do not borrow a desktop result.
 

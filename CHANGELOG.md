@@ -1,6 +1,20 @@
 # Changelog
 
 ## Unreleased
+- Mandatory render-vs-reference comparison (from acceptance test #3, same architecture):
+  - `references/workflow.md` Verify loop: shot list built from the reference's own viewpoints;
+    custom scenes MUST expose a still mode (camera URL params + ready handshake, the pattern of
+    `assets/viewer-template.html?capture=1`) so viewpoints are reproducible; comparison is side by
+    side from the same viewpoint, row by row, tagged measured/inferred/unknown; metrics are support
+    only and need both images on disk (save a chat reference first) - otherwise declare "visual
+    comparison only".
+  - `references/reference-analysis.md`: new "Several views of the same space" (merge photo sets into
+    one room, no duplicated furniture, camera per view becomes the shot list) and "How to compare a
+    render with this checklist".
+  - `references/from-scratch.md` Verification: stills, not impressions - default shot list (wide,
+    hero, detail), round report cites the still file.
+  - SKILL.md Rule 2: a checklist row marked "OK" without a side-by-side comparison is not
+    verification.
 - 3D modeling craft raise (from acceptance test #2, same architecture):
   - `references/from-scratch.md` gains **Integral decomposition** (function -> parts list -> per-part
     geometry/material/thickness/anchor -> assembly; a missing part is a bug, not a simplification),
