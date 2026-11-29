@@ -72,3 +72,7 @@ Severity ERROR = invalid or will break; WARN = likely visual/behavior problem; I
 - Non-uniform scale on bones skews children: prefer uniform scale.
 - Deleting an animation or trimming a clip leaves its data in the BIN until `glb_edit.py prune`.
 - `glb_edit.py` refuses files with several buffers (e.g. Meshopt fallback) instead of corrupting them.
+- Interiors and two-sided surfaces: a plane seen from behind is invisible (`side: DoubleSide` or the
+  face toward the camera); build rooms and shells with real thickness, not single planes.
+- After deforming vertices (sway, ruffle, crumble) recompute normals; movement without normals reads
+  flat, and zero-area triangles break them.

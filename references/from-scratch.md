@@ -1,6 +1,6 @@
 # Building a 3D web scene from scratch (no reference)
 
-Contents: When this applies · Intake (brief) · The base loop · Recognizability gate · Realism ladder · Physics: when it is needed · Patterns (hero, scroll, configurator, experience, data-viz) · Quality bars · Verification · Honesty notes
+Contents: When this applies · Intake (brief) · The base loop · Integral decomposition · Assembly and spatial coherence · Recognizability gate · Mesh, detail and material quality · Realism ladder · Physics: when it is needed · Patterns (hero, scroll, configurator, experience, data-viz) · Quality bars · Verification · Honesty notes
 
 ## When this applies
 No image, video, design or existing model: the user asks for an interactive 3D page, section or tool
@@ -27,9 +27,42 @@ No image, video, design or existing model: the user asks for an interactive 3D p
    pattern or a local server). Deliver with: files, open command, confidence layer, what was verified,
    and numbered proposal list (`improvements.md`) - never apply taste changes unasked.
 
+## Integral decomposition (build like a physical product)
+Never interpret an object as one simplified figure. Before writing geometry, disassemble it on paper:
+1. **Function first**: what is this object FOR? (a rack holds garments, a hoodie warms a head, a
+   counter separates cashier from customer). Function names the parts.
+2. **Parts list** - even for "simple" objects (a pencil is wood + graphite + ferrule + paint):
+   external shells, internal structure, joints/fasteners, seams, movable parts, wear parts. Write the
+   list down; a part missing from the list is a bug, not a simplification. The absence of an explicit
+   instruction never licenses omitting a part the object needs.
+3. **Per part**: geometry class (rigid / organic / mechanical), material, real thickness or section,
+   how it attaches (slot, weld, hinge, seam, hanging hook), and its anchor (position/orientation/pivot).
+4. **Assemble** respecting geometry, proportion, position, orientation and spatial relation of every
+   part. Non-protagonist details (the inside of a pocket, the back of a sign) still get built when a
+   camera can see them.
+Complexity must be justified by the object, never by a simplification of the process.
+
+## Assembly and spatial coherence (verify with numbers, not by eye)
+- **Contact**: every part either rests on a surface or is attached to another part - MEASURED, not
+  eyeballed: a tabletop at y=0.74 with 0.06 thickness means stacks START at 0.77; a shelf at
+  0.42±0.025 means stacks start at 0.445. Gaps under ~5 mm read as contact; negative gaps
+  (intersection) read as broken geometry.
+- **Axes**: decide which axis runs along each dimension and keep it consistent - a 16 m baseboard
+  along a wall runs on the wall's axis (BoxGeometry(0.06, 0.14, 16) for Z, not X); a rack that runs
+  along X spreads its items along X. A wrong axis displaces the part by metres: check the numbers.
+- **Interiors**: rooms built from planes need the face toward the camera or `side: DoubleSide` - a
+  single-sided wall seen from behind is invisible and the room dissolves.
+- **Instanced repetition**: repeated parts (rack legs, boxes, garments on a bar) share the same anchor
+  math: spread = center + index * step, clamped to the parent's real extent.
+- **Verified life**: if you declare L3 motion, PROVE it runs - vertex weights applied to indexed
+  geometry silently do nothing (check the guard), and sway must not break contact (amplitudes in
+  millimetres, anchored at the support).
+- **Collision volumes**: obstacles get AABBs from the part's REAL footprint (smallest box containing
+  it), not from the group's origin.
+
 ## Recognizability gate (before any delivery)
 Look at your own render and ask, for EVERY object the copy names: **would a stranger name it
-correctly?** (name test). "Un buzo" must read as a hoodie, not as a flat tag with a bump.
+correctly?** (name test). A hoodie must read as a hoodie, not as a flat tag with a bump.
 - **Flat-ish recognizable objects** (garments, bags, signage, panels): ONE extruded 2D silhouette -
   but with VOLUME: depth ~10-20% of the silhouette's smaller dimension, plus a bevel. A thin plank
   reads as cardboard, and the orbit camera shows exactly that thin edge. Add a back panel / shoulder
@@ -46,12 +79,40 @@ correctly?** (name test). "Un buzo" must read as a hoodie, not as a flat tag wit
 - **Claims**: the copy may describe only what the render shows. "Con capucha" requires a capucha that
   is visible from the default view - otherwise build it bigger or delete the claim (Rule 2).
 
+## Mesh, detail and material quality (the craft inside the gate)
+- **Topology and density**: segments only where curvature needs them (`curveSegments` 8-12 for
+  silhouettes, 4-8 for cylinders, `height_segments` where a part bends). Density follows the object:
+  a flat panel does not need 500 faces; a curved hood does. Primitives are a STARTING point - they
+  must be transformed (extruded outlines, lathes, tubes, boolean-free unions of parts) into the
+  geometry the object actually has.
+- **Edges and thickness**: bevel everything a hand would touch (~1-2% of the part's size); surfaces
+  with two sides get real thickness (~10-20% of the silhouette's smaller dimension), never a single
+  plane. Razor-sharp edges read as paper.
+- **Normals and deformation**: after ANY vertex manipulation (ruffle, sway, crumble, taper) recompute
+  normals (`computeVertexNormals`); movement without normals reads as flat paper. Zero-area triangles
+  break normals - never generate them.
+- **Overlaps**: details that sit on a surface offset ALONG the surface normal by a real epsilon
+  (1-3 mm at scene scale); two surfaces at the same depth z-fight and flicker.
+- **Organic vs rigid**: organic shapes (hoods, cushions, drape) read better from lathes/tubes/curved
+  extrusions with enough rings to bend; mechanical parts (legs, bars, frames) read from boxes and
+  cylinders WITH chamfers/fillets and correct sections.
+- **Details that belong to the object** (seams, hems, ribbed cuffs, collars, plackets, zips, buttons,
+  belts, back pockets, panels, moldings, baseboards) come from the object's nature and function -
+  identified, not invented. Each must read at the default camera; if it does not read, it is not built.
+- **Per-part materials**: cloth (roughness ~0.9 + weave normal/roughness maps), metal (metalness ~0.9,
+  low roughness), wood (grain texture), glass (transmission or opacity + env) - every part gets the
+  material that transmits ITS properties. Uniform flat colour needs a justification.
+- **Contact shadows and occlusion**: `castShadow`/`receiveShadow` on the parts that touch; the default
+  lighting rig is environment (RoomEnvironment/PMREM) + one key light with shadow + fill + ACES tone
+  mapping. A scene with no contact shadow reads as a diagram.
+
 ## Realism ladder (any material: cloth, metal, glass, light)
 | Level | What it is | Cost | Use when |
 |---|---|---|---|
 | L0 | Flat color (`MeshBasicMaterial`), no light | ~0 | wireframes, storyboards, posters |
 | L1 | PBR + lighting: StandardMaterial, env map, key/fill, shadows, tone mapping | low | the page baseline; metal reads correct here |
 | L2 | Material detail: roughness/normal maps, procedural wrinkle noise, small vertex displacement | low-med | product/scene "feels like a material", not plastic |
+| L2.5 | Detail pass: seams, hems, ribs, zips, panels, moldings, baseboards; per-part materials; contact shadows | med | objects with named features (see the craft section) |
 | L3 | Authored life: sway, travelling waves (chain-skinning - the `animation.md` / `glb_build_rig.py` pattern), idle loops | med | the DEFAULT TARGET for web scenes: alive without a physics engine |
 | L4 | Real-time simulation: cloth (mass-spring/XPBD), rigid bodies, collisions | high | only when the interaction REQUIRES it (try-on, falling, stacking); per-frame CPU, tuning, instability; never add a physics dependency without asking (Rule 6) |
 Rules: declare the level reached in the delivery. "Smooth on mobile" requires a measurement on the
@@ -113,6 +174,10 @@ garment, drop it, stack it) - and say what it costs.
 - Any GLB you produce (via `glb_build_rig.py` or a converter) gets `glb_validate.py` (zero errors) and
   `glb_inspect.py` (budgets) before delivery.
 - Engine translation for React/Babylon/PlayCanvas/model-viewer targets: `engine-translation.md`.
+- **Optimize, never amputate**: repeated parts use instancing and shared geometries/materials; LODs
+  for many-instance props; shadow maps sized to the target. Deleting a detail to save triangles is a
+  regression, not an optimization - a simplification still has to pass the recognizability gate
+  (`improvements.md` for the proposal format).
 
 ## Verification
 - Render with `capture.py` (or the viewer + a screenshot request) and check composition, motion seams,

@@ -21,6 +21,8 @@ Budgets depend on the target; measure on the weakest device the user cares about
 ## Techniques (propose these; they change the file or the look)
 - Fewer draw calls: merge static meshes, share materials, `InstancedMesh` for repeats, texture atlases.
 - Fewer triangles: simplify (gltf-transform/Blender), LODs, normal maps instead of geometry detail.
+- Optimize, never amputate: instancing and LODs come before deleting detail; a simplification that
+  fails the recognizability gate (`from-scratch.md`) is damage, not optimization.
 - Lighter files: Meshopt or Draco, KTX2/Basis textures, WebP/JPEG for non-alpha maps, resize textures, `prune`/dedup.
 - Cheaper shading: fewer lights, baked lighting/AO, small shadow maps, avoid large transparent overdraw, limit post-processing.
 - Render only when needed: pause the loop when off-screen (`IntersectionObserver`) or static scenes (render on demand).

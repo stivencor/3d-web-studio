@@ -43,6 +43,8 @@ mention that more exist if relevant. Write the proposals in the user's language.
 Objective axes give you numbers to justify a proposal; subjective axes need a short rationale and, if possible, a preview
 (render the proposal to a separate file so the user can compare before approving).
 Gray area: reducing detail for performance changes the look -> propose with before/after numbers.
+Any simplification still has to pass the recognizability gate (`from-scratch.md`): if the object stops
+reading as what it is, the "optimization" is damage - propose LOD/instancing instead.
 
 ## Approve-all mode
 Only if the user turns it on ("aprueba todo", "mejora libre", "apply everything"). Then apply proposals without asking each
