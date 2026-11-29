@@ -1,6 +1,6 @@
 # Building a 3D web scene from scratch (no reference)
 
-Contents: When this applies · Intake (brief) · The base loop · Integral decomposition · Assembly and spatial coherence · Recognizability gate · Mesh, detail and material quality · Realism ladder · Physics: when it is needed · Patterns (hero, scroll, configurator, experience, data-viz) · State machine · Quality bars · Verification · Honesty notes
+Contents: When this applies · Intake (brief) · The base loop · Integral decomposition · Assembly and spatial coherence · Recognizability gate · Mesh, detail and material quality · Realism ladder · Physics: three tiers · Patterns (hero, scroll, configurator, experience, data-viz) · State machine · Quality bars · Verification · Honesty notes
 
 ## When this applies
 No image, video, design or existing model: the user asks for an interactive 3D page, section or tool
@@ -142,21 +142,28 @@ correctly?** (name test). A hoodie must read as a hoodie, not as a flat tag with
 | L2 | Material detail: roughness/normal maps, procedural wrinkle noise, small vertex displacement | low-med | product/scene "feels like a material", not plastic |
 | L2.5 | Detail pass: seams, hems, ribs, zips, panels, moldings, baseboards; per-part materials; contact shadows | med | objects with named features (see the craft section) |
 | L3 | Authored life: sway, travelling waves (chain-skinning - the `animation.md` / `glb_build_rig.py` pattern), idle loops | med | the DEFAULT TARGET for web scenes: alive without a physics engine |
-| L4 | Real-time simulation: cloth (mass-spring/XPBD), rigid bodies, collisions | high | only when the interaction REQUIRES it (try-on, falling, stacking); per-frame CPU, tuning, instability; never add a physics dependency without asking (Rule 6) |
+| L4 | Real-time simulation: cloth (mass-spring/XPBD), rigid bodies, collisions | high | hero objects where it is VISIBLE (drape, inertia, falling); per-frame CPU, tuning, instability on mobile; only with the dependency protocol (see Physics) |
 Rules: declare the level reached in the delivery. "Smooth on mobile" requires a measurement on the
 target device (see Verification). L4 on mobile: propose, never assume.
 
-## Physics: when it is needed and when it is a lie
-| Need | Cheap honest version | Full version |
-|---|---|---|
-| Gravity | rest objects on surfaces + contact shadow | rigid-body solver |
-| Friction | nothing moves unless authored | friction inside the solver |
-| Collision (few objects) | authored rest poses + AABB/sphere checks | collision engine |
-| Collision (many objects) | - | engine (dependency: ask first) |
-| Cloth drape | authored wrinkles (normal map + rest pose) at L2 | L4 cloth simulation |
-A scene that only shows and configures does NOT need a physics engine: rest poses with good lighting
-and shadows read as real. Add L4 only when the user's interaction breaks the authored poses (drag a
-garment, drop it, stack it) - and say what it costs.
+## Physics: three tiers, decided per object (not per scene)
+| Tier | What it means | When | Cost |
+|---|---|---|---|
+| **T1 - grounded (ALWAYS, no exceptions)** | nothing floats: every part rests on a surface or is attached, with MEASURED contact; colliders are the part's real footprint (AABB/sphere, not the group origin); nothing intersects; authored motion stays coherent (wheels spin when the chair rolls, the chair settles when sat on, the door swings on its hinge) | every object, every scene | ~0 |
+| **T2 - real-time simulation (hero objects, when it is VISIBLE)** | cloth that drapes and wrinkles (curtains, bedding, a garment being tried on), objects with inertia that fall when pushed, wheels that keep rolling. Written as a minimal solver (mass-spring / XPBD, pinned grid) or a library - see the dependency protocol | only where the camera and the interaction actually show it | per-frame CPU, tuning, weak on mobile |
+| **T3 - simulation on everything** | motor de físicas global | never as a default; only if the user explicitly asks and accepts the cost | high; instability on modest hardware |
+
+T1 is not optional: a scene with floating objects fails the comparison regardless of its tier. T2 is
+PROPOSED with before/after cost (see `improvements.md`), never applied silently. T3 is a proposal the
+agent may recommend but does not implement unasked.
+
+### Dependency protocol (physics or anything else - Rule 6)
+When T2 (or any feature) would need an external package or service, the agent must, IN ONE MESSAGE:
+1. name exactly what would be installed (package, version source, size),
+2. why the alternative (a ~30-line in-house solver, authored motion) is not enough here,
+3. what it costs (performance, mobile risk, maintenance),
+4. ASK for explicit consent - and if the answer is no, implement the in-house version or stay at T1.
+Installing without that message is a rule violation even if the install "works".
 
 ## Patterns
 

@@ -42,7 +42,7 @@ Do not interrogate. If the user already said enough, start.
 4. **Every automatic change is reversible**: use `--in-place` of `glb_edit.py` or `change_log.py snapshot` first. Report the ids.
 5. **Say which confidence layer you are in**: *Core* (tested: GLB inspect/validate/edit, parts-based rigs, code animation),
    *Guided* (humanoid rigs, retargeting, engine translation), *Best effort* (creatures, auto-rigging, photogrammetry/splats/image-to-3D).
-6. **Ask before sending the user's files to any external service**, and never install software unasked.
+6. **Ask before sending the user's files to any external service**, and never install software unasked. When a result would be better with an external package or service, say exactly what, why the in-house alternative is not enough, what it costs, and ASK (`from-scratch.md` "Dependency protocol").
 7. **Verification loop is bounded**: 3 rounds by default, 5 max, one report per round (template in `workflow.md`), then stop and list what still differs.
 8. **If you build it, it must read as it**: every object the copy names passes the name test in the render (a buzo reads as a buzo at the default camera), and the copy describes only what the render shows. Objects are built by integral decomposition - a parts table per object before geometry (part, geometry class, material, section, attachment, detail level) - and assembled with measured contact and consistent axes. If nothing real was sent as reference, the reference is RESEARCHED and saved to `refs/` first; building from imagination and comparing against nothing is not allowed. Declared realism (L0-L4) and declared motion are verified running, not assumed (`from-scratch.md`).
 
