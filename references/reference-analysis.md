@@ -1,6 +1,6 @@
 # Reference analysis (image or video)
 
-Contents: What a reference can and cannot give · Image · Video · Checklist · Findings table · Questions to ask · Using metrics
+Contents: What a reference can and cannot give · Several views of the same space · Image · Video · Checklist · How to compare a render · Findings table · Questions to ask · Using metrics
 
 ## What a reference can and cannot give
 - **One image** = one viewpoint under one lighting. Visible silhouette, colors, proportions *as seen in
@@ -10,6 +10,20 @@ Contents: What a reference can and cannot give · Image · Video · Checklist ·
   what the frames actually show.
 - Perspective distorts proportions (wide-angle lenses, foreshortening). Say when proportions may be skewed.
 - Lighting is baked into photos: separate "color of the object" from "color of the light" and flag the doubt.
+
+## Several views of the same space (photo sets of one room)
+When the reference is 2+ photos of the SAME room from different sides (a common way to send a room):
+1. **Prove they are one space**: name the elements that appear in more than one photo (the same bed,
+   the same shelf, the same LED cornice). Shared elements = same room; different rooms = ask.
+2. **Merge, never duplicate**: each physical object exists ONCE in the build. A desk visible in both
+   photos is one desk.
+3. **Complementary visibility**: each photo shows what the other hides (one sees the desk wall, the
+   other the bed wall). Build the union and mark per element which view(s) measured it.
+4. **Camera per view**: reconstruct an approximate camera position/orientation for each photo - that
+   list becomes the verification shot list (`workflow.md` step 5): the render must be compared from
+   those same viewpoints.
+5. **Distances** between elements are measured only within one photo's perspective; across photos they
+   are inferred until the shared elements anchor them.
 
 ## Image
 1. View it fully (zoom into details if the tool allows). Note format, aspect, background (uniform or not).
@@ -41,6 +55,17 @@ Contents: What a reference can and cannot give · Image · Video · Checklist ·
 | Lighting | direction, softness, shadows, environment | flat lighting, wrong mood |
 | Composition | framing, camera angle, background | object too small/cropped |
 | Motion (if any) | axes, range, timing, loop seam | popping at the loop, wrong axis |
+
+## How to compare a render with this checklist
+- Build the shot list from the reference's own viewpoints (one still per view; for a photo set, see
+  "Several views of the same space"). Capture the render from the SAME viewpoints (a still mode with
+  camera URL params + a ready handshake, the pattern of `assets/viewer-template.html?capture=1`).
+- Put reference and render side by side and walk the rows above ONE BY ONE. Tag each row:
+  **measured** (visible difference: name it - "monitors black vs. code on screen"),
+  **inferred** (this angle cannot tell) or **unknown** (hidden in both). A row is "OK" only when the
+  side-by-side was actually done.
+- `compare_images.py` numbers are SUPPORT when both images are files on disk (save the reference
+  first, even if it arrived in a chat); otherwise declare "visual comparison only".
 
 ## Findings table (produce this before building)
 ```

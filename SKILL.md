@@ -35,8 +35,7 @@ Do not interrogate. If the user already said enough, start.
 ## Rules that define this skill (and why)
 1. **Measured vs inferred.** Tag every finding about the reference as *measured*, *inferred* or *unknown*. A single image
    shows one viewpoint; depth and the back are guesses. Stating guesses as facts is the most common way these results mislead.
-2. **Never claim a verification you did not do.** Visual check = a real render compared with the reference. If no browser or
-   render is possible say "I could not verify visually" and ask for a screenshot. File validation is not visual verification.
+2. **Never claim a verification you did not do.** Visual check = a real render compared with the reference, side by side, from the reference's own viewpoints, walking the checklist row by row. A checklist row marked "OK" without that comparison is not verification. If no browser or render is possible say "I could not verify visually" and ask for a screenshot. File validation is not visual verification.
 3. **Improvements are proposed, never applied without approval** (numbered list, user picks). Exceptions: defects in what
    YOU built this session are fixed automatically, logged and reported. Unsure whether you made it? Treat it as existing and propose.
    Details and formats: `references/improvements.md`. "Approve-all" mode exists only if the user switches it on.
@@ -81,7 +80,7 @@ Serve it over http; for offline use `?three_base=` with a local three package. E
 ## Core loop in one screen
 1. `env_check` -> intake -> analysis table (measured/inferred/unknown).
 2. Existing model: `glb_inspect` + `glb_validate` first. Reference only: build interpretively (Three.js code, or `glb_build_rig` when a rig/animation is needed).
-3. Render (`capture.py`) -> compare with checklist (+ metrics as support) -> validate -> round report -> fix -> repeat (bounded).
+3. Render -> compare with the reference side by side from its own viewpoints (GLB: `capture.py`; custom scene: its still mode / user screenshot) (+ metrics as support) -> validate -> round report -> fix -> repeat (bounded).
 4. Deliver: files, one command to open them, confidence layer, measured/inferred, unverified items, auto-corrections with undo ids, numbered improvement proposals.
 5. No reference? Brief -> smallest-scene-first loop in `from-scratch.md`; the same rules still apply.
 
