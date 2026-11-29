@@ -64,7 +64,10 @@ When the reference is 2+ photos of the SAME room from different sides (a common 
   **measured** (visible difference: name it - "monitors black vs. code on screen"),
   **inferred** (this angle cannot tell) or **unknown** (hidden in both). A row is "OK" only when the
   side-by-side was actually done.
-- `compare_images.py` numbers are SUPPORT when both images are files on disk (save the reference
+- **Inventory**: every object in the reference exists in the render, nothing is invented. A missing
+  rug, PC, plant or a black screen where the reference shows content is a measured difference.
+- Capture the render half with `capture.py` (GLB) or `still.py` (custom scene with a still mode);
+  `compare_images.py` numbers are SUPPORT when both images are files on disk (save the reference
   first, even if it arrived in a chat); otherwise declare "visual comparison only".
 
 ## Findings table (produce this before building)

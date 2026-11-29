@@ -1,6 +1,6 @@
 # Building a 3D web scene from scratch (no reference)
 
-Contents: When this applies · Intake (brief) · The base loop · Integral decomposition · Assembly and spatial coherence · Recognizability gate · Mesh, detail and material quality · Realism ladder · Physics: when it is needed · Patterns (hero, scroll, configurator, experience, data-viz) · Quality bars · Verification · Honesty notes
+Contents: When this applies · Intake (brief) · The base loop · Integral decomposition · Assembly and spatial coherence · Recognizability gate · Mesh, detail and material quality · Realism ladder · Physics: when it is needed · Patterns (hero, scroll, configurator, experience, data-viz) · State machine · Quality bars · Verification · Honesty notes
 
 ## When this applies
 No image, video, design or existing model: the user asks for an interactive 3D page, section or tool
@@ -163,6 +163,20 @@ garment, drop it, stack it) - and say what it costs.
 - Keep game state in plain data; the scene is a view of it. Pause on tab hidden; cleanup listeners and
   objects on unmount (memory shows in `renderer.info.memory`).
 
+### State machine (any interactive scene - walk, sit, use, lie down)
+When objects have multi-step interactions, model them as an explicit state machine, not as flags:
+- **States**: exploring, walking, sitting-down, seated-at-desk, using-computer, seated-in-armchair,
+  playing, lying-down, lying, standing-up, in-menu... one state at a time.
+- **Transitions run to completion**: an action (walk to chair -> sit -> camera blend) is NOT
+  cancelled halfway by a stray key; the input that would interrupt is IGNORED, not queued as a cut.
+  Leaving an interaction is its own action (stand up) that returns control.
+- **Incompatible actions**: while seated, "walk" does nothing (or is silently ignored); the state
+  machine decides, not scattered if-statements.
+- **Cursor modes**: captured while exploring, free over interfaces (computer, TV, menus), released
+  in menus - one place owns the mode, the rest ask it.
+- The round report exercises the main transitions (enter, complete, leave, re-enter) - an interaction
+  that only works on the first try is reported as untested for the rest.
+
 ### Data visualization in 3D
 - Pipeline: data -> geometry/instancing. Use instancing for repeats (thousands of items) and keep scales
   explicit: state the units and that 3D foreshortening distorts magnitude comparisons (bars lie).
@@ -182,14 +196,30 @@ garment, drop it, stack it) - and say what it costs.
 ## Verification
 - Render with `capture.py` (or the viewer + a screenshot request) and check composition, motion seams,
   interaction states, and the mobile layout as far as this environment allows.
-- **Stills, not impressions**: a custom scene exposes a still mode (camera URL params + a ready
-  handshake, the pattern of `assets/viewer-template.html?capture=1`) so the same viewpoints can be
-  re-captured after each fix. Default shot list: one wide, one hero framing, one detail of the main
-  object. The round report cites the still file, not a memory of the scene.
+- **Stills, not impressions**: a custom scene exposes a still mode and `scripts/still.py` walks the
+  shot list (`python3 still.py --root . --views shots.json`). The canonical still mode (~15 lines):
+  read the camera params from the URL, freeze the camera, hide the UI, and set
+  `window.__READY = true` when the first frame is drawn:
+  ```js
+  const q = new URLSearchParams(location.search);
+  const still = q.get('still') === '1';
+  if (still) { /* camera.position.set(+q.get('cx'), +q.get('cy'), +q.get('cz'));
+                 camera.lookAt(+q.get('tx')||0, +q.get('ty')||0, +q.get('tz')||0);
+                 ui.hidden = true; */ }
+  // after the first render: window.__READY = true;  (still.py waits for exactly this)
+  ```
+  shots.json records per shot ok/error/blank: a failed shot is NOT a comparison.
 - If a reference/mock exists, the shot list is its viewpoints and the comparison is side by side,
   row by row (`reference-analysis.md` "How to compare"); `compare_images.py` numbers are support only.
+- **Inventory row**: every object visible in the reference exists in the render and nothing is
+  invented - a missing rug, PC, plant or a black screen where the reference shows content is a
+  measured difference, not a detail for "later".
+- **Devices on when the reference shows them on**: a screen with no content reads as unbuilt.
 - Performance claims ("smooth on mobile") require a measurement on the target device. Without one, say
   "not measured on mobile" - do not borrow a desktop result.
+- **Fresh reports**: when the inputs change (the reference arrives as a file, a still mode is added,
+  a defect is fixed), the verification text is REWRITTEN - a report that still says "the photo
+  arrived in chat" while `refs/habitacion.jpg` sits on disk is a false claim (Rule 2).
 
 ## Honesty notes
 - What you could not verify (no browser, no mobile, no network, no GPU) is stated plainly with the

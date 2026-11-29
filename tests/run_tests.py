@@ -653,6 +653,58 @@ def t26_capture_fails_honestly_without_three():
 
 
 @test
+def t31_still_captures_fixed_viewpoints():
+    """still.py: reproducible shots from a page WITH the canonical still mode (any browser engine)."""
+    sys.path.insert(0, S)
+    from env_check import find_browser
+    if not find_browser():
+        raise SkipTest("no browser available")
+    good = os.path.join(TMP, "still_good")
+    os.makedirs(good, exist_ok=True)
+    with open(os.path.join(good, "index.html"), "w", encoding="utf-8") as f:
+        f.write("""<!doctype html><html><body style="margin:0;background:#123">
+<script>
+const q = new URLSearchParams(location.search);
+if (q.get('still') === '1') document.body.style.background = '#123';
+const c = document.createElement('canvas'); c.width = 320; c.height = 240;
+const x = c.getContext('2d');
+for (let i = 0; i < 400; i++) { // detail like a real scene: keeps the PNG well above the no-PIL size floor
+  x.fillStyle = 'hsl(' + (i * 7 % 360) + ',60%,' + (30 + (i % 5) * 10) + '%)';
+  x.fillRect((i * 37) % 300, (i * 53) % 200, 12 + (i % 9), 8 + (i % 7));
+}
+document.body.appendChild(c);
+window.__READY = true;
+</script></body></html>""")
+    out = os.path.join(TMP, "shots_still")
+    r = run("still.py", "--root", good, "--view", "front=?cx=1", "--view", "back=?cx=-1", "--out", out,
+            "--size", "320x240", "--timeout", "12")
+    m = json.loads(r.stdout)
+    assert m["verified_visually"] is True and r.returncode == 0, m
+    assert len(m["shots"]) == 2 and all(os.path.isfile(s["file"]) for s in m["shots"]), m
+
+
+@test
+def t32_still_without_handshake_fails_honestly():
+    """A page with no still mode must NOT yield a claimed shot (needs the wait_for_function engine)."""
+    sys.path.insert(0, S)
+    from env_check import find_browser
+    if not find_browser():
+        raise SkipTest("no browser available")
+    try:
+        import playwright  # noqa: F401
+    except ImportError:
+        raise SkipTest("playwright not installed: the CLI engine cannot detect a missing __READY")
+    bad = os.path.join(TMP, "still_bad")
+    os.makedirs(bad, exist_ok=True)
+    with open(os.path.join(bad, "index.html"), "w", encoding="utf-8") as f:
+        f.write("<!doctype html><html><body style='background:#123'>no still mode here</body></html>")
+    r2 = run("still.py", "--root", bad, "--view", "front=?cx=1", "--out", os.path.join(TMP, "shots_still_bad"),
+             "--size", "320x240", "--timeout", "4", expect=2)
+    m2 = json.loads(r2.stdout)
+    assert m2["verified_visually"] is False and "still mode" in m2["advice"], m2
+
+
+@test
 def t27_viewer_html_static_checks():
     html = open(os.path.join(ROOT, "assets", "viewer-template.html"), encoding="utf-8").read()
     for needle in ("importmap", "GLTFLoader", "AnimationMixer", "prefers-reduced-motion", "window.__READY", "WebGL is not available",
@@ -716,7 +768,7 @@ def t28_skill_structure_and_portability():
 def t29_core_scripts_use_only_the_standard_library_and_have_help():
     std = set(sys.stdlib_module_names)
     local = {"_glb", "change_log", "env_check"}
-    optional_allowed = {"extract_frames.py": {"cv2"}, "compare_images.py": {"PIL"}, "capture.py": {"playwright", "PIL"}, "env_check.py": set()}
+    optional_allowed = {"extract_frames.py": {"cv2"}, "compare_images.py": {"PIL"}, "capture.py": {"playwright", "PIL"}, "still.py": {"playwright", "PIL"}, "env_check.py": set()}
     for f in sorted(os.listdir(S)):
         if not f.endswith(".py"):
             continue

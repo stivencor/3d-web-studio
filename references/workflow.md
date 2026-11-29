@@ -52,8 +52,9 @@ Each round:
    - GLB/model: `python3 scripts/capture.py model.glb --out shots/ --views front,left,top,iso`.
    - Custom scene (code-built room/page): the scene MUST expose a still mode - camera position and
      orientation as URL parameters plus a "first frame drawn" handshake, the same pattern as
-     `assets/viewer-template.html?capture=1` (`window.__READY`). Without a still mode the same
-     viewpoint cannot be reproduced and the comparison below is not repeatable.
+     `assets/viewer-template.html?capture=1` (`window.__READY`). Then
+     `python3 scripts/still.py --root . --views shots.json` walks the shot list. Without a still
+     mode the same viewpoint cannot be reproduced and the comparison below is not repeatable.
    - If no browser: say "I could not verify visually", give the user the viewer command, ask for a screenshot.
 2. **Compare render against reference, shot by shot** (this is the core of the loop, not an extra):
    - The shot list comes from the reference's own viewpoints (one still per perspective; see

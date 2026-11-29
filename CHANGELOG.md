@@ -1,6 +1,23 @@
 # Changelog
 
 ## Unreleased
+- Verification mechanism + interaction architecture (P0/P1 from the skill review; acceptance test #3
+  follow-up):
+  - **`scripts/still.py`** (new): serves a scene folder (or uses a running URL) and captures a shot
+    list of fixed viewpoints (camera URL params + `window.__READY` handshake), writing shots.json
+    with the same honesty conventions as capture.py (ok / blank / error, exit 3 without a browser).
+    Tests t31 (end-to-end capture) and t32 (a page with no still mode fails honestly - needs
+    Playwright).
+  - Canonical **still-mode template** (~15 lines) in `references/from-scratch.md`, plus
+    **inventory row** (every reference object present, nothing invented), **devices on when the
+    reference shows them on** (a black screen reads as unbuilt) and **fresh reports** (a report whose
+    inputs changed is rewritten - the stale "photo arrived in chat" while `refs/` exists is a false
+    claim).
+  - **State machine pattern** in `from-scratch.md` (exploring/walking/seated/using/lying/menu):
+    transitions run to completion, incompatible inputs ignored, cursor modes in one owner, round
+    report exercises enter/complete/leave/re-enter.
+  - SKILL.md: `still.py` in the scripts table, Rule 2 names the tools and the report-freshness rule;
+    workflow/reference-analysis verification steps use still.py and the inventory row.
 - Mandatory render-vs-reference comparison (from acceptance test #3, same architecture):
   - `references/workflow.md` Verify loop: shot list built from the reference's own viewpoints;
     custom scenes MUST expose a still mode (camera URL params + ready handshake, the pattern of

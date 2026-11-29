@@ -35,7 +35,7 @@ Do not interrogate. If the user already said enough, start.
 ## Rules that define this skill (and why)
 1. **Measured vs inferred.** Tag every finding about the reference as *measured*, *inferred* or *unknown*. A single image
    shows one viewpoint; depth and the back are guesses. Stating guesses as facts is the most common way these results mislead.
-2. **Never claim a verification you did not do.** Visual check = a real render compared with the reference, side by side, from the reference's own viewpoints, walking the checklist row by row. A checklist row marked "OK" without that comparison is not verification. If no browser or render is possible say "I could not verify visually" and ask for a screenshot. File validation is not visual verification.
+2. **Never claim a verification you did not do.** Visual check = a real render compared with the reference, side by side, from the reference's own viewpoints, walking the checklist row by row (GLB: `capture.py`; custom scene: `still.py` against its still mode). A checklist row marked "OK" without that comparison is not verification - and a report whose inputs changed is rewritten, not left stale. If no browser or render is possible say "I could not verify visually" and ask for a screenshot. File validation is not visual verification.
 3. **Improvements are proposed, never applied without approval** (numbered list, user picks). Exceptions: defects in what
    YOU built this session are fixed automatically, logged and reported. Unsure whether you made it? Treat it as existing and propose.
    Details and formats: `references/improvements.md`. "Approve-all" mode exists only if the user switches it on.
@@ -74,6 +74,7 @@ Read only what the task needs; each file has a contents line at the top.
 | `extract_frames.py VIDEO --out DIR` | frames from a video (exit 3 = capability missing) | ffmpeg or OpenCV |
 | `compare_images.py REF RENDER` | supporting metrics, diff sheet (exit 3 = missing) | Pillow |
 | `capture.py MODEL --out DIR` | headless renders of `assets/viewer-template.html` | browser (+ network or local three) |
+| `still.py --root DIR --views shots.json` | reproducible stills of a custom scene at fixed viewpoints (render half of the render-vs-reference comparison; the scene needs the canonical still mode) | browser |
 `assets/viewer-template.html` is a single-file three.js viewer (clips, morph sliders, skeleton, capture mode, WebGL fallback).
 Serve it over http; for offline use `?three_base=` with a local three package. Exit codes: 0 ok, 1 validation errors, 2 error, 3 capability missing.
 
