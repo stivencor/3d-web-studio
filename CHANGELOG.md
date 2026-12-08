@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- Lazy parts, complete on interaction (acceptance test follow-up):
+  - The parts table gains a **loads** column: `start` vs `on-interaction (<which>)`. Parts an
+    interaction REVEALS (drawer box, door leaf inner face, case panel + interior, lid underside,
+    unfolding arm) load AT the interaction - "not visible = not built" applies only to parts that
+    STAY invisible.
+  - Load window = the transition animation: parts mount while the drawer slides/opens; if they
+    cannot mount in time, the interaction waits (loading state) instead of playing a loose panel.
+    Position parity: loaded parts are children of the moving group and occupy the expected space.
+  - Verification: round-report stills of each main interaction in its END state - a moving front
+    panel with no body behind it is a measured defect (Rules 2 and 8).
 - Browser-aided per-object construction (user decisions, same architecture):
   - `scripts/search_refs.py` (new): fallback reference-image search + download into
     `refs/<objeto>/vistas/` with a views.json manifest (native browser/search tools FIRST - the
