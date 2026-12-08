@@ -87,6 +87,12 @@ differs. Do not keep polishing silently past the limit.
 - State what is measured vs inferred, what could not be verified, and any automatic corrections
   (with the change-log ids so they can be undone).
 - Improvement proposals as a numbered list (`improvements.md`). Reply in the user's language.
+- **Git hygiene (when the project is a git repository)**: make sure `.gitignore` covers what the
+  skill generates - `refs/` (searched reference images) and `shots/` (verification stills), which are
+  regenerable receipts, not deliverables. The update is ADDITIVE and ANNOUNCED: create the file if it
+  does not exist, NEVER remove the user's existing lines, and print exactly which lines were added.
+  The analysis and verification documents stay tracked - they are the project's record. If the folder
+  is not a git repository, say so and do nothing (no .git folder is created by the skill).
 
 ## Round report template
 ```

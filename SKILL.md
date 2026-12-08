@@ -83,7 +83,7 @@ Serve it over http; for offline use `?three_base=` with a local three package. E
 1. `env_check` -> intake -> analysis table (measured/inferred/unknown).
 2. Existing model: `glb_inspect` + `glb_validate` first. Reference only: build interpretively (Three.js code, or `glb_build_rig` when a rig/animation is needed).
 3. Render -> compare with the reference side by side from its own viewpoints (GLB: `capture.py`; custom scene: its still mode / user screenshot) (+ metrics as support) -> validate -> round report -> fix -> repeat (bounded).
-4. Deliver: files, one command to open them, confidence layer, measured/inferred, unverified items, auto-corrections with undo ids, numbered improvement proposals.
+4. Deliver: files, one command to open them, confidence layer, measured/inferred, unverified items, auto-corrections with undo ids, numbered improvement proposals. If the project is a git repo: .gitignore updated ADDITIVELY (never removing user lines, announcing what was added) to cover the generated `refs/` and `shots/`.
 5. No reference? Brief -> smallest-scene-first loop in `from-scratch.md`; the same rules still apply.
 
 ## When something cannot be done

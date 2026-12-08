@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Git hygiene in delivery: if the project is a git repository, the skill updates `.gitignore`
+  ADDITIVELY (creates it if missing, NEVER removes user lines, prints what was added) to cover the
+  generated `refs/` and `shots/`; analysis and verification documents stay tracked. Not a git repo:
+  the skill says so and does nothing.
 - Lazy parts, complete on interaction (acceptance test follow-up):
   - The parts table gains a **loads** column: `start` vs `on-interaction (<which>)`. Parts an
     interaction REVEALS (drawer box, door leaf inner face, case panel + interior, lid underside,
