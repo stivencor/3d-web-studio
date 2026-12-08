@@ -47,6 +47,14 @@ Analyze by zones, then by object, then by light: (a) the shell - walls, floor, c
 lamps - with colour and direction; (d) textiles - rug, bedding, curtains - with their material and
 drape. Every object in the room gets a row in the findings table: an object with no row was not
 analyzed, and the inventory check in the comparison will fail later.
+
+### Each object gets its own reference loop
+The user's room photos show each object from the room's angles only. For every object in the row
+list, run the per-object loop of `from-scratch.md` ("The reference loop, object by object"): search
+the object's own views (front/side/back/detail), save them to `refs/<objeto>/vistas/`, and fill the
+object's parts citing those views. The user's photos keep authority for LAYOUT (where things are);
+the searched views supply SHAPE (what each object really looks like). A part measured only in a
+searched view is tagged as such - never blended into one indistinguishable "measured".
 4. Record the palette (3-6 dominant colors, hex) and what is flat color vs gradient vs texture.
 5. Materials: matte/glossy/metal/glass/emissive/fabric. Cue: highlights, reflections, softness.
 6. Lighting: key direction, softness, color temperature, rim light, shadows, environment.

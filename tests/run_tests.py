@@ -705,6 +705,70 @@ def t32_still_without_handshake_fails_honestly():
 
 
 @test
+def t33_search_refs_downloads_and_fails_honestly():
+    """search_refs.py: downloads URL lists into views.json; without network it says so, it does not pretend."""
+    import http.server as hs
+    import threading
+
+    def noisy_png(w, h, seed):
+        raw = bytearray()
+        v = seed & 0xFF
+        for y in range(h):
+            raw.append(0)  # filter none
+            for x in range(w * 3):
+                v = (v * 1103515245 + 12345) & 0x7FFFFFFF
+                raw.append((v >> 16) & 0xFF)
+
+        def chunk(tag, data):
+            body = tag + data
+            return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+        ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+                + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b""))
+
+    served = {"a.png": noisy_png(256, 256, 7), "b.png": noisy_png(256, 256, 99)}
+
+    class H(hs.BaseHTTPRequestHandler):
+        def do_GET(self):
+            name = self.path.lstrip("/")
+            if name in served:
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.end_headers()
+                self.wfile.write(served[name])
+            else:
+                self.send_error(404)
+
+        def log_message(self, *a):
+            pass
+
+    srv = hs.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        port = srv.server_address[1]
+        urls_file = os.path.join(TMP, "found.txt")
+        with open(urls_file, "w", encoding="utf-8") as f:
+            f.write(f"http://127.0.0.1:{port}/a.png\nnot a url\nhttp://127.0.0.1:{port}/b.png\n")
+        out = os.path.join(TMP, "refs_silla_vistas")
+        r = run("search_refs.py", "--urls-file", urls_file, "--out", out)
+        m = json.loads(r.stdout)
+        assert m["saved"] == 2 and r.returncode == 0, m
+        man = json.loads(open(os.path.join(out, "views.json"), encoding="utf-8").read())
+        assert [v["file"] for v in man["views"]] == ["view01.png", "view02.png"], man
+        assert os.path.getsize(os.path.join(out, "view01.png")) > 2048
+        # search against an unreachable host: exit 3 with the honest fallback, no fabricated files
+        r2 = run("search_refs.py", "--query", "silla gamer", "--out", os.path.join(TMP, "refs_none"),
+                 "--timeout", "4", expect=3, env={"THREEDWS_DDG_HOST": "http://127.0.0.1:9"})
+        assert ("could not reach the network" in r2.stderr or "could not search for reference images" in r2.stderr), r2.stderr
+        assert not os.path.isdir(os.path.join(TMP, "refs_none")) or not os.listdir(os.path.join(TMP, "refs_none"))
+    finally:
+        srv.shutdown()
+    # usage errors exit 2 with a clear message
+    r3 = run("search_refs.py", "--out", os.path.join(TMP, "refs_x"), expect=2)
+    assert "pass --query" in r3.stderr, r3.stderr
+
+
+@test
 def t27_viewer_html_static_checks():
     html = open(os.path.join(ROOT, "assets", "viewer-template.html"), encoding="utf-8").read()
     for needle in ("importmap", "GLTFLoader", "AnimationMixer", "prefers-reduced-motion", "window.__READY", "WebGL is not available",
@@ -768,7 +832,7 @@ def t28_skill_structure_and_portability():
 def t29_core_scripts_use_only_the_standard_library_and_have_help():
     std = set(sys.stdlib_module_names)
     local = {"_glb", "change_log", "env_check"}
-    optional_allowed = {"extract_frames.py": {"cv2"}, "compare_images.py": {"PIL"}, "capture.py": {"playwright", "PIL"}, "still.py": {"playwright", "PIL"}, "env_check.py": set()}
+    optional_allowed = {"extract_frames.py": {"cv2"}, "compare_images.py": {"PIL"}, "capture.py": {"playwright", "PIL"}, "still.py": {"playwright", "PIL"}, "search_refs.py": set(), "env_check.py": set()}
     for f in sorted(os.listdir(S)):
         if not f.endswith(".py"):
             continue

@@ -59,7 +59,7 @@ Do not interrogate. If the user already said enough, start.
 | Project uses React/Babylon/PlayCanvas/model-viewer | `references/engine-translation.md` |
 | Speed, mobile, accessibility, fallbacks | `references/performance-a11y.md` |
 | User wants an exact mesh from photos/video/AI | `references/faithful-reconstruction.md` |
-| No reference: 3D scene / page / configurator from scratch | `references/from-scratch.md` |
+| No reference: 3D scene / page / configurator from scratch | `references/from-scratch.md` (per-object reference loop in the browser first) |
 Read only what the task needs; each file has a contents line at the top.
 
 ## Scripts (Python standard library unless noted; all support `--help`)
@@ -75,6 +75,7 @@ Read only what the task needs; each file has a contents line at the top.
 | `compare_images.py REF RENDER` | supporting metrics, diff sheet (exit 3 = missing) | Pillow |
 | `capture.py MODEL --out DIR` | headless renders of `assets/viewer-template.html` | browser (+ network or local three) |
 | `still.py --root DIR --views shots.json` | reproducible stills of a custom scene at fixed viewpoints (render half of the render-vs-reference comparison; the scene needs the canonical still mode) | browser |
+| `search_refs.py --query X --out refs/o/vistas` | fallback reference-image search when the host has no browser/search tool (native tools first) | network |
 `assets/viewer-template.html` is a single-file three.js viewer (clips, morph sliders, skeleton, capture mode, WebGL fallback).
 Serve it over http; for offline use `?three_base=` with a local three package. Exit codes: 0 ok, 1 validation errors, 2 error, 3 capability missing.
 

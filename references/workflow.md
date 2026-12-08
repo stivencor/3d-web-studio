@@ -34,9 +34,11 @@ or **unknown**. One image = one viewpoint: depth, back side and thickness are in
 - Reconstruction: **interpretive by default** (primitives, procedural geometry, shaders, lights built in
   code from the analysis). **Faithful** (photogrammetry, splats, image-to-3D) only if the user wants it AND
   tools/services are actually available (`faithful-reconstruction.md`).
-- No reference (scene, 3D page or configurator from scratch): `from-scratch.md` (brief -> **research and
-  save the reference first if the result must look real** -> smallest scene first -> grow -> verify each
-  increment).
+- No reference (scene, 3D page or configurator from scratch): `from-scratch.md` (brief -> **the
+  per-object reference loop in the browser** -> smallest scene first -> grow -> verify each increment).
+- With a reference: run the per-object reference loop TOO - the user photos anchor the layout, the
+  searched views complete each object's shape (`reference-analysis.md` "Each object gets its own
+  reference loop").
 
 ## 4. Build
 - Interpretive: decompose the reference into parts (see analysis table). Build each PART (geometry
@@ -47,6 +49,10 @@ or **unknown**. One image = one viewpoint: depth, back side and thickness are in
 - Every object with more than one material or function gets its PARTS TABLE filled first
   (`from-scratch.md`): part, geometry class, material, real section, attachment, detail level
   (hero/prop/background). One-row tables mean the object was not really looked at.
+- Build order follows what the user sees first (entry view, path, far zones); detail by distance uses
+  three levels swapped by camera distance, and the experience preloads chunks toward the walking
+  direction (`from-scratch.md` "Detail by distance and motion"). Never-visible parts carry minimum
+  thickness only.
 - Start from `assets/viewer-template.html` to view results; never leave the user without a way to open them.
 - Keep the result editable: named nodes, named materials, parameters at the top of the file.
 

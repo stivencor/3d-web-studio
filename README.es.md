@@ -71,7 +71,8 @@ Antigravity, Cursor y cualquier agente que lea `SKILL.md` primero, más la ruta 
 ├── references/                se cargan solo cuando hacen falta (workflow, analysis, rigging, glTF, ...)
 ├── scripts/                   Python con biblioteca estándar: env_check, glb_inspect, glb_validate,
 │                              glb_edit, glb_build_rig, change_log, extract_frames,
-│                              compare_images, capture, still, _glb (lector/escritor GLB compartido)
+│                              compare_images, capture, still, search_refs, _glb (lector/escritor
+│                              GLB compartido)
 ├── assets/viewer-template.html   visor three.js de un solo archivo (clips, morphs, modo captura, fallback)
 ├── assets/examples/           3 especificaciones de rig (robot-arm, windmill, tentacle)
 └── tests/run_tests.py         autoprueba autónoma

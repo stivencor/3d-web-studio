@@ -1,6 +1,6 @@
 # Building a 3D web scene from scratch (no reference)
 
-Contents: When this applies · Intake (brief) · The base loop · Integral decomposition · Assembly and spatial coherence · Recognizability gate · Mesh, detail and material quality · Realism ladder · Physics: three tiers · Patterns (hero, scroll, configurator, experience, data-viz) · State machine · Quality bars · Verification · Honesty notes
+Contents: When this applies · Intake (brief) · The base loop · The reference loop, object by object · Integral decomposition · Assembly and spatial coherence · Recognizability gate · Mesh, detail and material quality · Realism ladder · Physics: three tiers · Patterns (hero, scroll, configurator, experience, data-viz) · State machine · Quality bars · Verification · Honesty notes
 
 ## When this applies
 No image, video, design or existing model: the user asks for an interactive 3D page, section or tool
@@ -21,6 +21,28 @@ No image, video, design or existing model: the user asks for an interactive 3D p
    save the images to `refs/` in the project, and build against them. Building "from imagination"
    and comparing against nothing is how a room ends up as generic boxes - the reference is a step of
    the method, not an optional input (see `reference-analysis.md` "No reference yet").
+
+## The reference loop, object by object (the internal browser)
+Every object is processed ALONE, with its own reference set, before it is assembled. For each object
+in the inventory (`references/reference-analysis.md` "Room-scale"):
+1. **Search** with the agent's own tools first (browser / web search / fetch - whatever the host
+   has). Only if none exists, `python3 scripts/search_refs.py --query "<objeto> <vista>" --out
+   refs/<objeto>/vistas --count 4` (DuckDuckGo image search, stdlib only). If that also fails
+   (no network, blocked), ASK the user for the images. Queries describe the object publicly
+   ("silla gamer"): the user's files are never uploaded anywhere (Rule 6).
+2. **Multiple views per object**: front, side, back, and a detail shot when the object has one
+   (the hinge, the connectors, the mechanism). Three to five views is the working set.
+3. **LOOK at what was saved** (vision): an image that does not show the object is DELETED and the
+   manifest corrected - the tool downloads, the agent judges. What remains in `refs/<objeto>/vistas/`
+   is the reference of record; views.json is its manifest.
+4. **Fill the parts table from the views**: each part cites the view that measured it
+   ("gas column - view02.jpg"). A part visible in NO view stays INFERRED and is said so.
+5. **Build it piece by piece** (the parts table), then **compare**: the object's stills are captured
+   from the same viewpoints as its views (the shot list reads `refs/<objeto>/views.json`) and
+   compared side by side, row by row - the same mechanism as the room comparison, per object.
+With a user reference (a room photo): the loop runs TOO - the user photos anchor the layout, and the
+searched views supply what the photos do not show (the back of the monitor, the PC's side panel).
+The searched reference never overrides the user's reference: it completes it.
 
 ## The base loop (same discipline as `workflow.md`, different start)
 1. Run `env_check.py` first (browser for renders, node for tooling, network for CDN vs local three).
@@ -68,7 +90,22 @@ object - if the table has one row, the object was not really looked at.
   "down to the smallest detail" is owed.
 - **Props** (secondary objects): silhouette + material + the 2-3 details that identify them.
 - **Background** (distant or small): silhouette + material; no micro-detail (invisible = wasted polys).
+- **Never-visible parts**: minimum thickness so nothing shows through, NO interior, NO micro-detail.
+  (A room IS seen from inside: interiors of walkable spaces keep real walls / DoubleSide.)
 The ladder is stated in the delivery so the user knows what was built at what level.
+
+### Detail by distance and motion (three levels + prominence)
+- **Prominence score** per piece decides its ladder level: distance from the entry camera x size on
+  screen x whether the user's goal points at it. Score high -> hero treatment; score low -> prop or
+  background.
+- **Three distance levels** for repeated/proximal objects (near / mid / far) built ONCE and SWAPPED by
+  camera distance: near = the full table, mid = silhouette + identifying details, far = silhouette +
+  gross colour. The swap is a named, tested mechanism (not a fog trick): if the far level reads wrong
+  at the near level's distance, the far level is too detailed or the near one too poor.
+- **Motion-aware loading** (both layers): the EXPERIENCE preloads the next chunks toward where the
+  user is walking (velocity direction x a few metres ahead) and unloads what is left behind; the
+  BUILD PRIORITIZES what the user sees first (entry view, then the path, then the far zones). A
+  detail that cannot be seen in the first 5 seconds is never the reason a scene stalls.
 
 ## Assembly and spatial coherence (verify with numbers, not by eye)
 - **Contact**: every part either rests on a surface or is attached to another part - MEASURED, not
