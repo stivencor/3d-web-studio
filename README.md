@@ -67,7 +67,8 @@ Antigravity, Cursor and any agent that reads `SKILL.md` first, plus the universa
 ├── references/                loaded only when needed (workflow, analysis, rigging, glTF, ...)
 ├── scripts/                   Python standard library: env_check, glb_inspect, glb_validate,
 │                              glb_edit, glb_build_rig, change_log, extract_frames,
-│                              compare_images, capture, still, _glb (shared GLB reader/writer)
+│                              compare_images, capture, still, search_refs, _glb (shared GLB
+│                              reader/writer)
 ├── assets/viewer-template.html   single-file three.js viewer (clips, morphs, capture mode, fallback)
 ├── assets/examples/           3 rig specs (robot-arm, windmill, tentacle)
 └── tests/run_tests.py         autonomous self-test

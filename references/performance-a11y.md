@@ -23,6 +23,10 @@ Budgets depend on the target; measure on the weakest device the user cares about
 - Fewer triangles: simplify (gltf-transform/Blender), LODs, normal maps instead of geometry detail.
 - Optimize, never amputate: instancing and LODs come before deleting detail; a simplification that
   fails the recognizability gate (`from-scratch.md`) is damage, not optimization.
+- Detail by distance: three levels (near/mid/far) swapped by camera distance; near earns the
+  micro-details, far earns silhouette + gross colour (`from-scratch.md` "Detail by distance and
+  motion"). Preload chunks toward the walking direction (velocity x a few metres ahead) and unload
+  what is left behind; a scene that stalls in the first seconds lost to detail nobody reached yet.
 - Lighter files: Meshopt or Draco, KTX2/Basis textures, WebP/JPEG for non-alpha maps, resize textures, `prune`/dedup.
 - Cheaper shading: fewer lights, baked lighting/AO, small shadow maps, avoid large transparent overdraw, limit post-processing.
 - Render only when needed: pause the loop when off-screen (`IntersectionObserver`) or static scenes (render on demand).

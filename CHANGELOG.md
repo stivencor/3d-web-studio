@@ -1,6 +1,23 @@
 # Changelog
 
 ## Unreleased
+- Browser-aided per-object construction (user decisions, same architecture):
+  - `scripts/search_refs.py` (new): fallback reference-image search + download into
+    `refs/<objeto>/vistas/` with a views.json manifest (native browser/search tools FIRST - the
+    script only runs when the host has none, and fails honestly with exit 3 when there is no
+    network). Test t33 (real downloads through a local server, no internet needed).
+  - **The reference loop, object by object** (`from-scratch.md`): search -> multiple views per object
+    (front/side/back/detail) -> LOOK at what was saved (delete wrong, fix manifest) -> fill the parts
+    table citing the view that measured each part -> build piece by piece -> compare the object's
+    stills against its own views. With a user room photo the loop runs TOO: user photos anchor the
+    layout, searched views complete each object's shape; a part measured only in a searched view is
+    tagged as such.
+  - **Detail by distance and motion**: prominence score per piece + three distance levels swapped by
+    camera distance + motion-aware chunk loading on BOTH layers (the experience preloads toward the
+    walking direction; the build prioritizes the entry view, path, far zones). Never-visible parts:
+    minimum anti-see-through thickness only, no interior, no micro-detail (rooms keep DoubleSide).
+  - reference-analysis.md (each object gets its own loop), workflow.md (route + build order),
+    performance-a11y.md (distance levels + velocity prefetch), SKILL.md (script + routing).
 - Physics in three tiers + dependency protocol (user decision after test #4):
   - **T1 grounded physics is ALWAYS mandatory**: measured rest contact, colliders from the real
     footprint, no floats/intersections, authored motion stays coherent (wheels spin when rolling,
