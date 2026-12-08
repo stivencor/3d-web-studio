@@ -71,14 +71,14 @@ Complexity must be justified by the object, never by a simplification of the pro
 
 ### The parts table (mandatory before geometry)
 Every object that has more than ONE material or function gets a table, filled BEFORE any mesh code:
-| part | geometry class | material | real section/thickness | attaches to | detail level |
-|---|---|---|---|---|---|
-| 5 wheels (one braked) | rigid, lathe/cylinder | hard plastic + rubber rim | 6 cm | star base, 3 axes | hero |
-| star base | rigid, extruded 5-arm star | nylon + metal core | 3 cm | gas column | hero |
-| gas column + cover | cylinder + plastic shroud | steel + ABS | 5 cm | seat pan | hero |
-| seat pan + cushion | rounded box + slight organic | fabric over foam | 6 cm foam | column | hero |
-| backrest + lumbar pillows | curved extrusion (s-shaped) | mesh fabric | 4 cm | seat frame | hero |
-| 2 armrests | box + padded top + plastic end | plastic + PU | 4 x 8 cm | seat frame | prop |
+| part | geometry class | material | real section/thickness | attaches to | detail level | **loads** |
+|---|---|---|---|---|---|---|
+| 5 wheels (one braked) | rigid, lathe/cylinder | hard plastic + rubber rim | 6 cm | star base, 3 axes | hero | start |
+| star base | rigid, extruded 5-arm star | nylon + metal core | 3 cm | gas column | hero | start |
+| gas column + cover | cylinder + plastic shroud | steel + ABS | 5 cm | seat pan | hero | start |
+| seat pan + cushion | rounded box + slight organic | fabric over foam | 6 cm foam | column | hero | start |
+| backrest + lumbar pillows | curved extrusion (s-shaped) | mesh fabric | 4 cm | seat frame | hero | start |
+| drawer box (5 faces + rails) | rigid, thin panels | steel + laminate | 1 cm | drawer chest | prop | **on-interaction (open)** |
 A worked second example - a desk PC: case (steel, tempered glass panel) + 3 RGB fans + PSU shroud +
 3 monitors (bezel, stand, base, cable) + keyboard + mouse + mousepad + headphones + mic on a boom arm
 + cable management. Same table, same rules. A single-material box with a name on it is a SIGN, not an
@@ -90,7 +90,8 @@ object - if the table has one row, the object was not really looked at.
   "down to the smallest detail" is owed.
 - **Props** (secondary objects): silhouette + material + the 2-3 details that identify them.
 - **Background** (distant or small): silhouette + material; no micro-detail (invisible = wasted polys).
-- **Never-visible parts**: minimum thickness so nothing shows through, NO interior, NO micro-detail.
+- **Never-visible parts** (they STAY invisible: behind a fixed panel, inside a closed body that never
+  opens): minimum thickness so nothing shows through, NO interior, NO micro-detail.
   (A room IS seen from inside: interiors of walkable spaces keep real walls / DoubleSide.)
 The ladder is stated in the delivery so the user knows what was built at what level.
 
@@ -106,6 +107,26 @@ The ladder is stated in the delivery so the user knows what was built at what le
   user is walking (velocity direction x a few metres ahead) and unloads what is left behind; the
   BUILD PRIORITIZES what the user sees first (entry view, then the path, then the far zones). A
   detail that cannot be seen in the first 5 seconds is never the reason a scene stalls.
+
+### Lazy parts, complete on interaction
+"Not visible = not built" applies ONLY to parts that stay invisible. Parts that an INTERACTION reveals
+(a drawer's box, a door leaf's inner face, a case panel and its interior, a lid and its underside,
+an unfolding arm) are NOT optional: they load at the moment of the interaction, so the interaction
+shows the whole object, not a loose panel.
+- **The parts table says it**: every part carries a `loads` value - `start` or
+  `on-interaction (<which one>)`. A part marked `on-interaction` exists only after that interaction
+  has been triggered.
+- **Load window**: the parts mount DURING the interaction's transition animation (the opening drawer
+  builds its box while it slides). If the mounting cannot finish inside the transition, the
+  interaction WAITS (loading state) - it does not play half an object.
+- **Position parity**: the loaded parts are children of the moving group and occupy exactly the space
+  the interaction expects (the drawer's sides slide WITH the front); nothing appears "somewhere else"
+  or with a different scale than the closed state suggested.
+- **Any object, not only drawers**: doors, cabinets, case panels, lids, covers, arms, trays. If the
+  camera can see it after the action, it must exist after the action.
+- **Verification**: the round report includes stills of the interaction (open state). A front panel
+  that moves with no body behind it is a MEASURED defect (Rules 2 and 8) - the fix is the missing
+  parts, not a slower animation.
 
 ## Assembly and spatial coherence (verify with numbers, not by eye)
 - **Contact**: every part either rests on a surface or is attached to another part - MEASURED, not
@@ -242,6 +263,8 @@ When objects have multi-step interactions, model them as an explicit state machi
 - **Transitions run to completion**: an action (walk to chair -> sit -> camera blend) is NOT
   cancelled halfway by a stray key; the input that would interrupt is IGNORED, not queued as a cut.
   Leaving an interaction is its own action (stand up) that returns control.
+- **The transition is also the load window**: parts marked `on-interaction` mount during it (see
+  "Lazy parts, complete on interaction"); if they cannot mount in time, the transition waits.
 - **Incompatible actions**: while seated, "walk" does nothing (or is silently ignored); the state
   machine decides, not scattered if-statements.
 - **Cursor modes**: captured while exploring, free over interfaces (computer, TV, menus), released
@@ -286,6 +309,8 @@ When objects have multi-step interactions, model them as an explicit state machi
 - **Inventory row**: every object visible in the reference exists in the render and nothing is
   invented - a missing rug, PC, plant or a black screen where the reference shows content is a
   measured difference, not a detail for "later".
+- **Interactions too**: the round report includes stills of each main interaction in its END state
+  (drawer open, door open, case open). A moving panel with no body behind it is a measured defect.
 - **Devices on when the reference shows them on**: a screen with no content reads as unbuilt.
 - Performance claims ("smooth on mobile") require a measurement on the target device. Without one, say
   "not measured on mobile" - do not borrow a desktop result.
