@@ -1,8 +1,8 @@
 # 3d-web-studio
 
 Una skill de agente para **3D en la web**: convierte una referencia visual (imagen, video, diseño o
-modelo 3D existente) en un resultado web 3D funcional - o **construye una escena 3D interactiva desde
-cero** -, lo verifica con honestidad y propone mejoras en lugar de imponerlas.
+modelo 3D existente) en un resultado web 3D funcional - o **construye una escena 3D interactiva
+desde cero** -, lo verifica con honestidad y propone mejoras en lugar de imponerlas.
 
 Funciona con cualquier agente que pueda leer imágenes y ejecutar Python. El núcleo solo necesita la
 biblioteca estándar de Python; cada capacidad opcional (ffmpeg, Pillow, navegador headless, Node,
@@ -18,8 +18,14 @@ Blender) se detecta y se reporta, nunca se asume. Guía en inglés: [`README.md`
    en rutas guiadas / de mejor esfuerzo con capas de confianza explícitas.
 5. **Construir desde cero**: páginas 3D interactivas - secciones hero, narrativas con scroll,
    configuradores de producto, experiencias, visualizaciones de datos 3D.
-6. **Verificar** con un bucle acotado (render -> comparar -> validar -> reportar) y **proponer** mejoras
-   como lista numerada; nada visual cambia sin aprobación.
+6. **Bucle de referencia por objeto**: para cada objeto (silla, monitor, cama, cajón, PC, planta...),
+   la skill busca en la web vistas múltiples del objeto, construye una tabla de piezas, lo construye
+   pieza por pieza y compara el resultado contra las vistas recopiladas.
+7. **Partes perezosas, completas al interactuar**: cajones, puertas, gabinetes, tapas, paneles se
+   cargan **al abrirse** (cuerpo completo detrás del panel), no antes. Lo que permanece invisible
+   se queda mínimo.
+9. **Verificar** con un bucle acotado (render -> comparar -> validar -> reportar) y **proponer**
+   mejoras como lista numerada; nada visual cambia sin aprobación.
 
 ## Las reglas que la definen
 
@@ -27,9 +33,14 @@ Blender) se detecta y se reporta, nunca se asume. Guía en inglés: [`README.md`
 - **Nunca afirmar una verificación que no se hizo** - validar el archivo no es verificación visual.
 - **Las mejoras se proponen, nunca se aplican sin aprobación**; tus propios defectos de la sesión se
   corrigen solos y se registran de forma reversible.
-- **Si lo construyes, debe leerse como lo que es**: los objetos se construyen por descomposición
-  integral (piezas, materiales, anclajes) y se ensamblan con contacto medido y ejes consistentes; el
-  realismo declarado (L0-L4) y el movimiento declarado se verifican en ejecución, no se suponen.
+- **Partes perezosas, completas al interactuar**: las partes que una interacción revela (cuerpo del
+  cajón, cara interna de la puerta, interior del gabinete) se cargan al interactuar; "no visible =
+  no construido" aplica solo a partes que permanecen invisibles.
+- **Física en tres niveles**: T1 fundamentada (siempre: contacto medido, colisionadores reales,
+  movimiento coherente); T2 simulación en tiempo real para objetos héroe donde es visible (propuesta
+  con coste, consentimiento); T3 simulación global nunca por defecto.
+- **Protocolo de dependencias**: paquetes externos se proponen con nombre, por qué la alternativa
+  propia no alcanza, coste, y **consentimiento explícito** - nunca se instalan en silencio.
 - **Un resultado honesto más pequeño pesa más que uno grande y falsamente afirmado.**
 
 ## Requisitos
@@ -47,6 +58,7 @@ Blender) se detecta y se reporta, nunca se asume. Guía en inglés: [`README.md`
 ```bash
 python3 scripts/env_check.py            # qué puede hacer este entorno (en Windows: `python` si hace falta)
 python3 scripts/glb_build_rig.py --list-examples   # ejemplos de rig construidos por código
+python3 scripts/search_refs.py --query "silla gamer" --out refs/silla/vistas  # búsqueda de referencia fallback
 python3 tests/run_tests.py              # autoprueba: PASS / FAIL / SKIP por prueba
 ```
 
