@@ -832,7 +832,7 @@ def t28_skill_structure_and_portability():
 def t29_core_scripts_use_only_the_standard_library_and_have_help():
     std = set(sys.stdlib_module_names)
     local = {"_glb", "change_log", "env_check"}
-    optional_allowed = {"extract_frames.py": {"cv2"}, "compare_images.py": {"PIL"}, "capture.py": {"playwright", "PIL"}, "still.py": {"playwright", "PIL"}, "search_refs.py": set(), "env_check.py": set()}
+    optional_allowed = {"extract_frames.py": {"cv2"}, "compare_images.py": {"PIL"}, "capture.py": {"playwright", "PIL"}, "still.py": {"playwright", "PIL"}, "search_refs.py": set(), "game_smoke_test.py": {"playwright"}, "game_smoke_test_real.py": {"playwright"}, "env_check.py": set()}
     for f in sorted(os.listdir(S)):
         if not f.endswith(".py"):
             continue
@@ -853,6 +853,24 @@ def t29_core_scripts_use_only_the_standard_library_and_have_help():
     for f in ("glb_inspect.py", "glb_validate.py", "glb_edit.py", "glb_build_rig.py", "change_log.py", "_glb.py"):
         src = open(os.path.join(S, f), encoding="utf-8").read()
         assert "import PIL" not in src and "import numpy" not in src and "import cv2" not in src, f
+
+
+@test
+def t35_game_smoke_test_real_structural():
+    """game_smoke_test_real.py: structural validation of the real Playwright test."""
+    if not shutil.which("npx"):
+        raise SkipTest("npx not installed")
+    try:
+        subprocess.run(["npx", "playwright", "--version"], capture_output=True, check=True, timeout=10)
+    except Exception:
+        raise SkipTest("playwright not installed")
+    # Verify the test file has the right structure
+    r = run("game_smoke_test_real.py", "--help", expect=2)
+    assert "Game smoke test" in r.stderr or "usage" in r.stderr.lower(), r.stderr
+    # Check that the test file imports correctly
+    r = run("game_smoke_test_real.py", "--url", "http://localhost:8099", "--duration", "1", "--headless", expect=3)
+    # Should fail with missing playwright or connection refused, not with import errors
+    assert "playwright not installed" in r.stderr.lower() or "connection refused" in r.stderr.lower() or "import" not in r.stderr.lower(), r.stderr
 
 
 @test
