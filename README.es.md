@@ -80,13 +80,13 @@ Antigravity, Cursor y cualquier agente que lea `SKILL.md` primero, más la ruta 
 ├── README.es.md               esta guía
 ├── TESTING.md                 qué se verificó y qué tenés que comprobar vos
 ├── INSTALL.md                 guía de instalación por agente
-├── references/                se cargan solo cuando hacen falta (workflow, analysis, rigging, glTF, ...)
+├── references/                se cargan solo cuando hacen falta (workflow, analysis, rigging, glTF, game-architecture, game-physics, game-animation, game-assets, game-world, game-systems, game-netcode, ...)
 ├── scripts/                   Python con biblioteca estándar: env_check, glb_inspect, glb_validate,
 │                              glb_edit, glb_build_rig, change_log, extract_frames,
 │                              compare_images, capture, still, search_refs, _glb (lector/escritor
 │                              GLB compartido)
 ├── assets/viewer-template.html   visor three.js de un solo archivo (clips, morphs, modo captura, fallback)
-├── assets/examples/           3 especificaciones de rig (robot-arm, windmill, tentacle)
+├── assets/examples/           5 especificaciones de rig (robot-arm, windmill, tentacle, character-capsule, ragdoll, vehicle)
 └── tests/run_tests.py         autoprueba autónoma
 ```
 
