@@ -1,8 +1,8 @@
 # 3d-web-studio
 
 An agent skill for **3D on the web**: turn a visual reference (image, video, design or existing 3D model)
-into a working web 3D result - or **build an interactive 3D scene from scratch** - verify it honestly, and
-propose improvements instead of imposing them.
+into a working web 3D result - or **build an interactive 3D scene from scratch** - verify it honestly,
+and propose improvements instead of imposing them.
 
 It works with any agent that can read images and run Python. The core needs nothing but the Python
 standard library; every optional capability (ffmpeg, Pillow, a headless browser, Node, Blender) is
@@ -18,8 +18,13 @@ detected and reported, never assumed. Guía en español: [`README.es.md`](README
    guided / best-effort routes with explicit confidence layers.
 5. **Build from scratch**: interactive 3D pages - hero sections, scroll-driven stories, product
    configurators, experiences, 3D data visualizations.
-6. **Verify** with a bounded loop (render -> compare -> validate -> report) and **propose** improvements
-   as a numbered list; nothing visual changes without approval.
+6. **Per-object reference loop**: for every object (chair, monitor, bed, drawer, PC, plant...),
+   the skill searches the web for multi-view references, builds a parts table, constructs piece
+   by piece, and compares the result against the gathered views.
+7. **Lazy parts, complete on interaction**: drawers, doors, cabinets, lids, panels load **when
+   opened** (complete body behind the panel), not before. Parts that stay invisible stay minimal.
+8. **Verify** with a bounded loop (render -> compare -> validate -> report) and **propose**
+   improvements as a numbered list; nothing visual changes without approval.
 
 ## The rules that define it
 
@@ -27,6 +32,14 @@ detected and reported, never assumed. Guía en español: [`README.es.md`](README
 - **Never claim a verification you did not do** - file validation is not visual verification.
 - **Improvements are proposed, never applied without approval**; your own in-session defects are fixed
   automatically and logged reversibly.
+- **Lazy parts, complete on interaction**: parts an interaction reveals (drawer box, door leaf,
+  cabinet interior) load at the interaction; "not visible = not built" applies only to parts that
+  stay invisible.
+- **Physics in three tiers**: T1 grounded (always: measured rest contact, real colliders, coherent
+  motion); T2 real-time simulation for hero objects where visible (proposed with cost, consent);
+  T3 global simulation never by default.
+- **Dependency protocol**: external packages are proposed with name, why in-house is not enough,
+  cost, and **explicit consent** - never installed silently.
 - **A smaller honest result beats a large claimed one.**
 
 ## Requirements
@@ -44,6 +57,7 @@ Missing tools are detected by `scripts/env_check.py` and reported with the fallb
 ```bash
 python3 scripts/env_check.py            # what this environment can do (use `python` on Windows if needed)
 python3 scripts/glb_build_rig.py --list-examples   # code-built rig examples
+python3 scripts/search_refs.py --query "silla gamer" --out refs/silla/vistas  # fallback reference search
 python3 tests/run_tests.py              # self-test: PASS / FAIL / SKIP per test
 ```
 
