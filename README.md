@@ -78,13 +78,13 @@ Antigravity, Cursor and any agent that reads `SKILL.md` first, plus the universa
 ├── README.es.md               human guide in Spanish
 ├── TESTING.md                 what was verified and what you must check
 ├── INSTALL.md                 per-agent installation guide
-├── references/                loaded only when needed (workflow, analysis, rigging, glTF, ...)
+├── references/                loaded only when needed (workflow, analysis, rigging, glTF, game-architecture, game-physics, game-animation, game-assets, game-world, game-systems, game-netcode, ...)
 ├── scripts/                   Python standard library: env_check, glb_inspect, glb_validate,
 │                              glb_edit, glb_build_rig, change_log, extract_frames,
 │                              compare_images, capture, still, search_refs, _glb (shared GLB
 │                              reader/writer)
 ├── assets/viewer-template.html   single-file three.js viewer (clips, morphs, capture mode, fallback)
-├── assets/examples/           3 rig specs (robot-arm, windmill, tentacle)
+├── assets/examples/           5 rig specs (robot-arm, windmill, tentacle, character-capsule, ragdoll, vehicle)
 └── tests/run_tests.py         autonomous self-test
 ```
 

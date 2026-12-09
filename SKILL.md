@@ -64,6 +64,8 @@ Do not interrogate. If the user already said enough, start.
 | Game animation (state machine, blending, IK, procedural) | `references/game-animation.md` |
 | Game assets pipeline (glTF, collision, LODs, textures, streaming) | `references/game-assets.md` |
 | Game world (chunks, streaming, LODs, impostors, portals, origin rebasing) | `references/game-world.md` |
+| Game systems (character controller, camera, input, game loop, save/load, UI, audio, particles) | `references/game-systems.md` |
+| Game netcode (WebSocket/WebRTC/WebTransport, prediction, reconciliation, interpolation) | `references/game-netcode.md` |
 Read only what the task needs; each file has a contents line at the top.
 
 ## Scripts (Python standard library unless noted; all support `--help`)

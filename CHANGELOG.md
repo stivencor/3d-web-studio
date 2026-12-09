@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Fase 3: Game Systems + Netcode (test #5 follow-up):
+  - `references/game-systems.md`: Character controller completo (Rapier), camera, input, game loop, save/load, UI/HUD, audio, particles, debug, performance
+  - `references/game-netcode.md`: WebSocket/WebRTC/WebTransport, server authority, client prediction, server reconciliation, entity interpolation, lag compensation, bandwidth optimization, anti-cheat
+  - `glb_build_rig.py`: `example_character_controller()` template con animations (idle/walk/run/crouch)
+  - `tests/game_smoke_test.py`: test estructural para patrones de juego
+  - SKILL.md routing actualizado con game-systems.md, game-netcode.md
 - Git hygiene in delivery: if the project is a git repository, the skill updates `.gitignore`
   ADDITIVELY (creates it if missing, NEVER removes user lines, prints what was added) to cover the
   generated `refs/` and `shots/`; analysis and verification documents stay tracked. Not a git repo:
