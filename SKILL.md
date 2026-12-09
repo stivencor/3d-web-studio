@@ -60,6 +60,7 @@ Do not interrogate. If the user already said enough, start.
 | Speed, mobile, accessibility, fallbacks | `references/performance-a11y.md` |
 | User wants an exact mesh from photos/video/AI | `references/faithful-reconstruction.md` |
 | No reference: 3D scene / page / configurator from scratch | `references/from-scratch.md` (per-object reference loop in the browser first) |
+| Building a game (architecture, physics, character controller) | `references/game-architecture.md`, `references/game-physics.md` |
 Read only what the task needs; each file has a contents line at the top.
 
 ## Scripts (Python standard library unless noted; all support `--help`)
