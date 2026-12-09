@@ -1,0 +1,141 @@
+{
+  "name": "vehicle",
+  "mode": "nodes",
+  "description": "Vehicle chassis with 4 wheels, ready for Rapier vehicle simulation. Chassis is a dynamic body; wheels are separate bodies connected via constraints.",
+  "joints": [
+    {
+      "name": "chassis",
+      "parent": null,
+      "translation": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "parent": "chassis",
+      "translation": [
+        -0.9,
+        0.35,
+        1.2
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "parent": "chassis",
+      "translation": [
+        0.9,
+        0.35,
+        1.2
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "parent": "chassis",
+      "translation": [
+        -0.9,
+        0.35,
+        -1.2
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "parent": "chassis",
+      "translation": [
+        0.9,
+        0.35,
+        -1.2
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "chassis_body",
+      "joint": "chassis",
+      "shape": "box",
+      "size": [
+        2.0,
+        0.6,
+        3.5
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "color": "#2c3e6b",
+      "metallic": 0.2,
+      "roughness": 0.7
+    },
+    {
+      "name": "wheel_fl_mesh",
+      "joint": "wheel_fl",
+      "shape": "cylinder",
+      "radius": 0.4,
+      "height": 0.3,
+      "axis": "x",
+      "rotation_deg": [
+        0,
+        0,
+        90
+      ],
+      "caps": true,
+      "color": "#1a1a2e",
+      "metallic": 0.3,
+      "roughness": 0.8
+    },
+    {
+      "name": "wheel_fr_mesh",
+      "joint": "wheel_fr",
+      "shape": "cylinder",
+      "radius": 0.4,
+      "height": 0.3,
+      "axis": "x",
+      "rotation_deg": [
+        0,
+        0,
+        90
+      ],
+      "caps": true,
+      "color": "#1a1a2e",
+      "metallic": 0.3,
+      "roughness": 0.8
+    },
+    {
+      "name": "wheel_rl_mesh",
+      "joint": "wheel_rl",
+      "shape": "cylinder",
+      "radius": 0.4,
+      "height": 0.3,
+      "axis": "x",
+      "rotation_deg": [
+        0,
+        0,
+        90
+      ],
+      "caps": true,
+      "color": "#1a1a2e",
+      "metallic": 0.3,
+      "roughness": 0.8
+    },
+    {
+      "name": "wheel_rr_mesh",
+      "joint": "wheel_rr",
+      "shape": "cylinder",
+      "radius": 0.4,
+      "height": 0.3,
+      "axis": "x",
+      "rotation_deg": [
+        0,
+        0,
+        90
+      ],
+      "caps": true,
+      "color": "#1a1a2e",
+      "metallic": 0.3,
+      "roughness": 0.8
+    }
+  ],
+  "animations": []
+}

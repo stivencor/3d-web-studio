@@ -7,7 +7,7 @@ python3 tests/run_tests.py
 It prints PASS / FAIL / SKIP per test and a summary. SKIP means that test needed a tool the machine lacks (ffmpeg, Pillow,
 node, a browser) - it does NOT mean it passed. Re-run on a machine that has those tools.
 
-What it covers: building rigs from specs and checking skinning geometry against independent forward kinematics; the validator
+What it covers: building every shipped example spec (7, including the game templates) and checking skinning geometry against independent forward kinematics; the validator
 catching ~25 deliberately broken files; repairs; edits (rename, trim, material, prune); the reversible change log (including
 bit-identical restore and refusal when unsafe); .gltf (embedded/external) loading; clean failures on bad input; behavior with
 ffmpeg/OpenCV/Pillow/browser missing; real video frame extraction; image metrics; viewer HTML static checks and JS syntax;
@@ -24,6 +24,9 @@ skill structure (frontmatter, links, size, stdlib-only imports).
 | Engine translations (R3F, Babylon, PlayCanvas, model-viewer) | table written from knowledge, not run; verify against current docs |
 | **Skill activation with your real phrases** in your agent (Spanish and English) | try 5-10 prompts, e.g. "recrea esta imagen en 3D", "inspecciona este glb"; if it does not trigger, tweak `description` in `SKILL.md` |
 | Other agents' behavior (they must read images and run Python) | run the same prompts and check the agent follows the rules in `SKILL.md` |
+| **Game references** (`game-*.md`) | written guidance: verify the APIs against current three.js and Rapier docs before trusting a snippet |
+| **`tests/game_smoke_test_real.py` as a gate** | the template reads one scene's globals (`window.warehouse`, `playerController`, `playerMesh`); adapt the selectors to your game before using its verdict |
+| **Photoreal human/creature characters** | out of scope by design: the builders make primitive rigs; realistic characters come from an external base mesh that the skill validates, rigs or animates |
 
 ## 3. Suggested acceptance prompts
 1. (image) "Recreate this object in Three.js and tell me what you inferred vs measured."

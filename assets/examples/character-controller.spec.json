@@ -1,0 +1,793 @@
+{
+  "name": "character-controller",
+  "mode": "skin",
+  "description": "Character controller template: cylinder body (the builder has no capsule primitive), 18-joint skeleton, animations idle/walk/run/crouch, ready for Rapier CharacterController integration.",
+  "joints": [
+    {
+      "name": "root",
+      "parent": null,
+      "translation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "hips",
+      "parent": "root",
+      "translation": [
+        0,
+        0.95,
+        0
+      ]
+    },
+    {
+      "name": "spine",
+      "parent": "hips",
+      "translation": [
+        0,
+        0.3,
+        0
+      ]
+    },
+    {
+      "name": "chest",
+      "parent": "spine",
+      "translation": [
+        0,
+        0.35,
+        0
+      ]
+    },
+    {
+      "name": "neck",
+      "parent": "chest",
+      "translation": [
+        0,
+        0.18,
+        0
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "translation": [
+        0,
+        0.15,
+        0
+      ]
+    },
+    {
+      "name": "left_shoulder",
+      "parent": "chest",
+      "translation": [
+        0.22,
+        0.1,
+        0
+      ]
+    },
+    {
+      "name": "left_elbow",
+      "parent": "left_shoulder",
+      "translation": [
+        0.25,
+        -0.2,
+        0
+      ]
+    },
+    {
+      "name": "left_wrist",
+      "parent": "left_elbow",
+      "translation": [
+        0.22,
+        -0.25,
+        0
+      ]
+    },
+    {
+      "name": "right_shoulder",
+      "parent": "chest",
+      "translation": [
+        -0.22,
+        0.1,
+        0
+      ]
+    },
+    {
+      "name": "right_elbow",
+      "parent": "right_shoulder",
+      "translation": [
+        -0.25,
+        -0.2,
+        0
+      ]
+    },
+    {
+      "name": "right_wrist",
+      "parent": "right_elbow",
+      "translation": [
+        -0.22,
+        -0.25,
+        0
+      ]
+    },
+    {
+      "name": "left_hip",
+      "parent": "hips",
+      "translation": [
+        0.1,
+        -0.05,
+        0
+      ]
+    },
+    {
+      "name": "left_knee",
+      "parent": "left_hip",
+      "translation": [
+        0,
+        -0.4,
+        0
+      ]
+    },
+    {
+      "name": "left_ankle",
+      "parent": "left_knee",
+      "translation": [
+        0,
+        -0.4,
+        0
+      ]
+    },
+    {
+      "name": "right_hip",
+      "parent": "hips",
+      "translation": [
+        -0.1,
+        -0.05,
+        0
+      ]
+    },
+    {
+      "name": "right_knee",
+      "parent": "right_hip",
+      "translation": [
+        0,
+        -0.4,
+        0
+      ]
+    },
+    {
+      "name": "right_ankle",
+      "parent": "right_knee",
+      "translation": [
+        0,
+        -0.4,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "body",
+      "joint": "hips",
+      "shape": "cylinder",
+      "radius": 0.45,
+      "height": 1.8,
+      "color": "#3a5a8c",
+      "metallic": 0.0,
+      "roughness": 0.95
+    },
+    {
+      "name": "head",
+      "joint": "head",
+      "shape": "sphere",
+      "radius": 0.18,
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "torso",
+      "joint": "chest",
+      "shape": "box",
+      "size": [
+        0.5,
+        0.55,
+        0.25
+      ],
+      "offset": [
+        0,
+        0.2,
+        0
+      ],
+      "color": "#2c3e6b",
+      "metallic": 0.1,
+      "roughness": 0.8
+    },
+    {
+      "name": "left_upper_arm",
+      "joint": "left_shoulder",
+      "shape": "cylinder",
+      "radius": 0.07,
+      "height": 0.35,
+      "offset": [
+        0.1,
+        -0.1,
+        0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        -15
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "left_forearm",
+      "joint": "left_elbow",
+      "shape": "cylinder",
+      "radius": 0.06,
+      "height": 0.3,
+      "offset": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "left_hand",
+      "joint": "left_wrist",
+      "shape": "box",
+      "size": [
+        0.1,
+        0.12,
+        0.1
+      ],
+      "offset": [
+        0,
+        -0.06,
+        0
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "right_upper_arm",
+      "joint": "right_shoulder",
+      "shape": "cylinder",
+      "radius": 0.07,
+      "height": 0.35,
+      "offset": [
+        -0.1,
+        -0.1,
+        0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        15
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "right_forearm",
+      "joint": "right_elbow",
+      "shape": "cylinder",
+      "radius": 0.06,
+      "height": 0.3,
+      "offset": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "right_hand",
+      "joint": "right_wrist",
+      "shape": "box",
+      "size": [
+        0.1,
+        0.12,
+        0.1
+      ],
+      "offset": [
+        0,
+        -0.06,
+        0
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "left_thigh",
+      "joint": "left_hip",
+      "shape": "cylinder",
+      "radius": 0.1,
+      "height": 0.45,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#2c3e6b",
+      "metallic": 0.0,
+      "roughness": 0.85
+    },
+    {
+      "name": "left_shin",
+      "joint": "left_knee",
+      "shape": "cylinder",
+      "radius": 0.08,
+      "height": 0.4,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "left_foot",
+      "joint": "left_ankle",
+      "shape": "box",
+      "size": [
+        0.12,
+        0.07,
+        0.28
+      ],
+      "offset": [
+        0,
+        -0.035,
+        0.1
+      ],
+      "color": "#1a1a2e",
+      "metallic": 0.2,
+      "roughness": 0.7
+    },
+    {
+      "name": "right_thigh",
+      "joint": "right_hip",
+      "shape": "cylinder",
+      "radius": 0.1,
+      "height": 0.45,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#2c3e6b",
+      "metallic": 0.0,
+      "roughness": 0.85
+    },
+    {
+      "name": "right_shin",
+      "joint": "right_knee",
+      "shape": "cylinder",
+      "radius": 0.08,
+      "height": 0.4,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "right_foot",
+      "joint": "right_ankle",
+      "shape": "box",
+      "size": [
+        0.12,
+        0.07,
+        0.28
+      ],
+      "offset": [
+        0,
+        -0.035,
+        0.1
+      ],
+      "color": "#1a1a2e",
+      "metallic": 0.2,
+      "roughness": 0.7
+    }
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "duration": 4,
+      "fps": 30,
+      "loop": true,
+      "tracks": [
+        {
+          "joint": "spine",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 2,
+          "cycles": 1
+        },
+        {
+          "joint": "head",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "amplitude_deg": 3,
+          "cycles": 0.5
+        },
+        {
+          "joint": "left_shoulder",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 4,
+          "cycles": 1,
+          "phase_deg": 90
+        },
+        {
+          "joint": "right_shoulder",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 4,
+          "cycles": 1,
+          "phase_deg": -90
+        },
+        {
+          "joint": "left_hip",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 2,
+          "cycles": 1,
+          "phase_deg": 180
+        },
+        {
+          "joint": "right_hip",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 2,
+          "cycles": 1
+        }
+      ]
+    },
+    {
+      "name": "walk",
+      "duration": 1.2,
+      "fps": 30,
+      "loop": true,
+      "tracks": [
+        {
+          "joint": "left_hip",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 35,
+          "cycles": 1
+        },
+        {
+          "joint": "right_hip",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 35,
+          "cycles": 1,
+          "phase_deg": 180
+        },
+        {
+          "joint": "left_knee",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 50,
+          "cycles": 1,
+          "phase_deg": 90
+        },
+        {
+          "joint": "right_knee",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 50,
+          "cycles": 1,
+          "phase_deg": 270
+        },
+        {
+          "joint": "left_ankle",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 15,
+          "cycles": 1,
+          "phase_deg": 45
+        },
+        {
+          "joint": "right_ankle",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 15,
+          "cycles": 1,
+          "phase_deg": 225
+        },
+        {
+          "joint": "left_shoulder",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 25,
+          "cycles": 1,
+          "phase_deg": 180
+        },
+        {
+          "joint": "right_shoulder",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 25,
+          "cycles": 1
+        },
+        {
+          "joint": "spine",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "amplitude_deg": 4,
+          "cycles": 1
+        }
+      ]
+    },
+    {
+      "name": "run",
+      "duration": 0.8,
+      "fps": 30,
+      "loop": true,
+      "tracks": [
+        {
+          "joint": "left_hip",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 45,
+          "cycles": 1
+        },
+        {
+          "joint": "right_hip",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 45,
+          "cycles": 1,
+          "phase_deg": 180
+        },
+        {
+          "joint": "left_knee",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 70,
+          "cycles": 1,
+          "phase_deg": 90
+        },
+        {
+          "joint": "right_knee",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 70,
+          "cycles": 1,
+          "phase_deg": 270
+        },
+        {
+          "joint": "left_ankle",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 20,
+          "cycles": 1,
+          "phase_deg": 45
+        },
+        {
+          "joint": "right_ankle",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 20,
+          "cycles": 1,
+          "phase_deg": 225
+        },
+        {
+          "joint": "left_shoulder",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 35,
+          "cycles": 1,
+          "phase_deg": 180
+        },
+        {
+          "joint": "right_shoulder",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 35,
+          "cycles": 1
+        },
+        {
+          "joint": "spine",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 5,
+          "cycles": 1
+        }
+      ]
+    },
+    {
+      "name": "crouch",
+      "duration": 0.5,
+      "fps": 30,
+      "loop": false,
+      "tracks": [
+        {
+          "joint": "hips",
+          "path": "translation",
+          "type": "keyframes",
+          "times": [
+            0,
+            0.5
+          ],
+          "values": [
+            [
+              0,
+              0.95,
+              0
+            ],
+            [
+              0,
+              0.5,
+              0
+            ]
+          ]
+        },
+        {
+          "joint": "left_knee",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 60,
+          "cycles": 1,
+          "phase_deg": 180
+        },
+        {
+          "joint": "right_knee",
+          "path": "rotation",
+          "type": "oscillate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "amplitude_deg": 60,
+          "cycles": 1
+        }
+      ]
+    }
+  ]
+}

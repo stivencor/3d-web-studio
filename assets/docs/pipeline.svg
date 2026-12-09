@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="268" viewBox="0 0 960 268" role="img" aria-labelledby="title desc">
+  <title id="title">3d-web-studio pipeline</title>
+  <desc id="desc">Six steps: Reference, Analyze, Route, Build, Verify, Deliver. Verify loops back to Build with a bounded number of rounds.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+      .step { fill: #0f172a; font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .sub  { fill: #475569; font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .num  { fill: #2563eb; font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+      .note { fill: #475569; font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .loop { fill: none; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 4; }
+      .loop-label { fill: #64748b; font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="268" rx="10" fill="#ffffff"/>
+
+  <text class="num" x="28" y="32">3D WEB STUDIO · ONE BOUNDED LOOP</text>
+  <line x1="28" y1="42" x2="932" y2="42" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- steps -->
+  <g>
+    <rect class="box" x="28"  y="66" width="132" height="84" rx="8"/>
+    <text class="step" x="42" y="90">Reference</text>
+    <text class="sub"  x="42" y="110">image · video · GLB</text>
+    <text class="sub"  x="42" y="126">or a written brief</text>
+
+    <rect class="box" x="180" y="66" width="132" height="84" rx="8"/>
+    <text class="step" x="194" y="90">Analyze</text>
+    <text class="sub"  x="194" y="110">measured / inferred</text>
+    <text class="sub"  x="194" y="126">/ unknown</text>
+
+    <rect class="box" x="332" y="66" width="132" height="84" rx="8"/>
+    <text class="step" x="346" y="90">Route</text>
+    <text class="sub"  x="346" y="110">scene · GLB · rig</text>
+    <text class="sub"  x="346" y="126">faithful (optional)</text>
+
+    <rect class="box" x="484" y="66" width="132" height="84" rx="8"/>
+    <text class="step" x="498" y="90">Build</text>
+    <text class="sub"  x="498" y="110">parts table first,</text>
+    <text class="sub"  x="498" y="126">then geometry</text>
+
+    <rect class="box" x="636" y="66" width="132" height="84" rx="8"/>
+    <text class="step" x="650" y="90">Verify</text>
+    <text class="sub"  x="650" y="110">stills vs reference</text>
+    <text class="sub"  x="650" y="126">bounded rounds</text>
+
+    <rect class="box" x="788" y="66" width="144" height="84" rx="8"/>
+    <text class="step" x="802" y="90">Deliver</text>
+    <text class="sub"  x="802" y="110">report · proposals</text>
+    <text class="sub"  x="802" y="126">undo ids</text>
+  </g>
+
+  <!-- forward arrows -->
+  <g stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="162" y1="108" x2="176" y2="108"/>
+    <line x1="314" y1="108" x2="328" y2="108"/>
+    <line x1="466" y1="108" x2="480" y2="108"/>
+    <line x1="618" y1="108" x2="632" y2="108"/>
+    <line x1="770" y1="108" x2="784" y2="108"/>
+  </g>
+
+  <!-- bounded loop back -->
+  <path class="loop" d="M 702 152 L 702 176 L 550 176 L 550 154" marker-end="url(#arrow)"/>
+  <text class="loop-label" x="590" y="192">fix, bounded: 3 rounds by default, 5 max</text>
+
+  <line x1="28" y1="214" x2="932" y2="214" stroke="#e2e8f0" stroke-width="1"/>
+  <text class="note" x="28" y="236">Confidence layers: Core (tested) · Guided (humanoid rigs, retargeting) · Best effort (creatures, image-to-3D).</text>
+  <text class="note" x="28" y="254">A checklist row marked OK without a side-by-side render is not verification.</text>
+</svg>

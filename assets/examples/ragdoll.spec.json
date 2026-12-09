@@ -1,0 +1,391 @@
+{
+  "name": "ragdoll",
+  "mode": "skin",
+  "joints": [
+    {
+      "name": "root",
+      "parent": null,
+      "translation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "hips",
+      "parent": "root",
+      "translation": [
+        0,
+        0.95,
+        0
+      ]
+    },
+    {
+      "name": "spine",
+      "parent": "hips",
+      "translation": [
+        0,
+        0.3,
+        0
+      ]
+    },
+    {
+      "name": "chest",
+      "parent": "spine",
+      "translation": [
+        0,
+        0.35,
+        0
+      ]
+    },
+    {
+      "name": "neck",
+      "parent": "chest",
+      "translation": [
+        0,
+        0.18,
+        0
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "translation": [
+        0,
+        0.15,
+        0
+      ]
+    },
+    {
+      "name": "left_shoulder",
+      "parent": "chest",
+      "translation": [
+        0.22,
+        0.1,
+        0
+      ]
+    },
+    {
+      "name": "left_elbow",
+      "parent": "left_shoulder",
+      "translation": [
+        0.25,
+        -0.2,
+        0
+      ]
+    },
+    {
+      "name": "left_wrist",
+      "parent": "left_elbow",
+      "translation": [
+        0.22,
+        -0.25,
+        0
+      ]
+    },
+    {
+      "name": "right_shoulder",
+      "parent": "chest",
+      "translation": [
+        -0.22,
+        0.1,
+        0
+      ]
+    },
+    {
+      "name": "right_elbow",
+      "parent": "right_shoulder",
+      "translation": [
+        -0.25,
+        -0.2,
+        0
+      ]
+    },
+    {
+      "name": "right_wrist",
+      "parent": "right_elbow",
+      "translation": [
+        -0.22,
+        -0.25,
+        0
+      ]
+    },
+    {
+      "name": "left_hip",
+      "parent": "hips",
+      "translation": [
+        0.1,
+        -0.05,
+        0
+      ]
+    },
+    {
+      "name": "left_knee",
+      "parent": "left_hip",
+      "translation": [
+        0,
+        -0.4,
+        0
+      ]
+    },
+    {
+      "name": "left_ankle",
+      "parent": "left_knee",
+      "translation": [
+        0,
+        -0.4,
+        0
+      ]
+    },
+    {
+      "name": "right_hip",
+      "parent": "hips",
+      "translation": [
+        -0.1,
+        -0.05,
+        0
+      ]
+    },
+    {
+      "name": "right_knee",
+      "parent": "right_hip",
+      "translation": [
+        0,
+        -0.4,
+        0
+      ]
+    },
+    {
+      "name": "right_ankle",
+      "parent": "right_knee",
+      "translation": [
+        0,
+        -0.4,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "head",
+      "joint": "head",
+      "shape": "sphere",
+      "radius": 0.18,
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "neck",
+      "joint": "neck",
+      "shape": "cylinder",
+      "radius": 0.08,
+      "height": 0.15,
+      "offset": [
+        0,
+        0.07,
+        0
+      ],
+      "color": "#f0d8b8",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "name": "torso",
+      "joint": "chest",
+      "shape": "box",
+      "size": [
+        0.5,
+        0.55,
+        0.25
+      ],
+      "offset": [
+        0,
+        0.2,
+        0
+      ],
+      "color": "#2c3e6b",
+      "metallic": 0.1,
+      "roughness": 0.8
+    },
+    {
+      "name": "left_upper_arm",
+      "joint": "left_shoulder",
+      "shape": "cylinder",
+      "radius": 0.07,
+      "height": 0.35,
+      "offset": [
+        0.1,
+        -0.1,
+        0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        -15
+      ],
+      "color": "#f0d8b8"
+    },
+    {
+      "name": "left_forearm",
+      "joint": "left_elbow",
+      "shape": "cylinder",
+      "radius": 0.06,
+      "height": 0.3,
+      "offset": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#f0d8b8"
+    },
+    {
+      "name": "left_hand",
+      "joint": "left_wrist",
+      "shape": "box",
+      "size": [
+        0.1,
+        0.12,
+        0.1
+      ],
+      "offset": [
+        0,
+        -0.06,
+        0
+      ],
+      "color": "#f0d8b8"
+    },
+    {
+      "name": "right_upper_arm",
+      "joint": "right_shoulder",
+      "shape": "cylinder",
+      "radius": 0.07,
+      "height": 0.35,
+      "offset": [
+        -0.1,
+        -0.1,
+        0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        15
+      ],
+      "color": "#f0d8b8"
+    },
+    {
+      "name": "right_forearm",
+      "joint": "right_elbow",
+      "shape": "cylinder",
+      "radius": 0.06,
+      "height": 0.3,
+      "offset": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#f0d8b8"
+    },
+    {
+      "name": "right_hand",
+      "joint": "right_wrist",
+      "shape": "box",
+      "size": [
+        0.1,
+        0.12,
+        0.1
+      ],
+      "offset": [
+        0,
+        -0.06,
+        0
+      ],
+      "color": "#f0d8b8"
+    },
+    {
+      "name": "left_thigh",
+      "joint": "left_hip",
+      "shape": "cylinder",
+      "radius": 0.1,
+      "height": 0.45,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#2c3e6b"
+    },
+    {
+      "name": "left_shin",
+      "joint": "left_knee",
+      "shape": "cylinder",
+      "radius": 0.08,
+      "height": 0.4,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#f0d8b8"
+    },
+    {
+      "name": "left_foot",
+      "joint": "left_ankle",
+      "shape": "box",
+      "size": [
+        0.12,
+        0.07,
+        0.28
+      ],
+      "offset": [
+        0,
+        -0.035,
+        0.1
+      ],
+      "color": "#1a1a2e"
+    },
+    {
+      "name": "right_thigh",
+      "joint": "right_hip",
+      "shape": "cylinder",
+      "radius": 0.1,
+      "height": 0.45,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#2c3e6b"
+    },
+    {
+      "name": "right_shin",
+      "joint": "right_knee",
+      "shape": "cylinder",
+      "radius": 0.08,
+      "height": 0.4,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#f0d8b8"
+    },
+    {
+      "name": "right_foot",
+      "joint": "right_ankle",
+      "shape": "box",
+      "size": [
+        0.12,
+        0.07,
+        0.28
+      ],
+      "offset": [
+        0,
+        -0.035,
+        0.1
+      ],
+      "color": "#1a1a2e"
+    }
+  ],
+  "animations": []
+}

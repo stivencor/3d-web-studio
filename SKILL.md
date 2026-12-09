@@ -45,6 +45,7 @@ Do not interrogate. If the user already said enough, start.
 6. **Ask before sending the user's files to any external service**, and never install software unasked. When a result would be better with an external package or service, say exactly what, why the in-house alternative is not enough, what it costs, and ASK (`from-scratch.md` "Dependency protocol").
 7. **Verification loop is bounded**: 3 rounds by default, 5 max, one report per round (template in `workflow.md`), then stop and list what still differs.
 8. **If you build it, it must read as it**: every object the copy names passes the name test in the render (a buzo reads as a buzo at the default camera), and the copy describes only what the render shows. Objects are built by integral decomposition - a parts table per object before geometry (part, geometry class, material, section, attachment, detail level) - and assembled with measured contact and consistent axes. If nothing real was sent as reference, the reference is RESEARCHED and saved to `refs/` first; building from imagination and comparing against nothing is not allowed. Declared realism (L0-L4) and declared motion are verified running, not assumed (`from-scratch.md`).
+9. **Leave the workspace clean.** Scratch scripts, fixtures, probes and downloaded samples you created only to test something live outside the project (system temp dir) or in a `_scratch/` folder, and are deleted before you finish; report what was created and removed. A file you wrote that duplicates an existing one gets deleted, not delivered twice. Real outputs (`refs/`, `shots/`, models, analysis and verification documents) stay and are announced - the user's project must not gain files they did not ask for.
 
 ## Routing - what to read for which task
 | Situation | Read |
@@ -73,15 +74,15 @@ Read only what the task needs; each file has a contents line at the top.
 |---|---|---|
 | `env_check.py` | detect tools and capabilities | - |
 | `glb_inspect.py FILE [--json]` | nodes, meshes, bones, clips, morphs, textures, budgets | - |
-| `glb_validate.py FILE [--json]` | structure, skin, weights, animation, normals; exit 1 on errors | - |
+| `glb_validate.py FILE [--json] [--game]` | structure, skin, weights, animation, normals; `--game` adds collider, LOD, texture and physics hints; exit 1 on errors | - |
 | `glb_edit.py CMD FILE (--out F or --in-place)` | rename, trim clips, materials, repairs, prune | - |
-| `glb_build_rig.py SPEC -o OUT.glb` | parts-based rig + procedural animation (`--example robot-arm`) | - |
+| `glb_build_rig.py SPEC -o OUT.glb` | parts-based rig + procedural animation (`--list-examples`: 7 specs; `--example robot-arm`) | - |
 | `change_log.py` | snapshot / list / revert changes | - |
 | `extract_frames.py VIDEO --out DIR` | frames from a video (exit 3 = capability missing) | ffmpeg or OpenCV |
 | `compare_images.py REF RENDER` | supporting metrics, diff sheet (exit 3 = missing) | Pillow |
 | `capture.py MODEL --out DIR` | headless renders of `assets/viewer-template.html` | browser (+ network or local three) |
 | `still.py --root DIR --views shots.json` | reproducible stills of a custom scene at fixed viewpoints (render half of the render-vs-reference comparison; the scene needs the canonical still mode) | browser |
-| `search_refs.py --query X --out refs/o/vistas` | fallback reference-image search when the host has no browser/search tool (native tools first) | network |
+| `search_refs.py --query X --out refs/o/vistas` | fallback reference-image search when the host has no browser/search tool (native tools first); `--game-asset NAME` picks multi-view queries for an asset (zombie, pistol, car, building, ...) | network |
 `assets/viewer-template.html` is a single-file three.js viewer (clips, morph sliders, skeleton, capture mode, WebGL fallback).
 Serve it over http; for offline use `?three_base=` with a local three package. Exit codes: 0 ok, 1 validation errors, 2 error, 3 capability missing.
 
@@ -89,10 +90,15 @@ Serve it over http; for offline use `?three_base=` with a local three package. E
 1. `env_check` -> intake -> analysis table (measured/inferred/unknown).
 2. Existing model: `glb_inspect` + `glb_validate` first. Reference only: build interpretively (Three.js code, or `glb_build_rig` when a rig/animation is needed).
 3. Render -> compare with the reference side by side from its own viewpoints (GLB: `capture.py`; custom scene: its still mode / user screenshot) (+ metrics as support) -> validate -> round report -> fix -> repeat (bounded).
-4. Deliver: files, one command to open them, confidence layer, measured/inferred, unverified items, auto-corrections with undo ids, numbered improvement proposals. If the project is a git repo: .gitignore updated ADDITIVELY (never removing user lines, announcing what was added) to cover the generated `refs/` and `shots/`.
+4. Deliver: files, one command to open them, confidence layer, measured/inferred, unverified items, auto-corrections with undo ids, numbered improvement proposals, and the scratch files you removed (rule 9). If the project is a git repo: .gitignore updated ADDITIVELY (never removing user lines, announcing what was added) to cover the generated `refs/` and `shots/`.
 5. No reference? Brief -> smallest-scene-first loop in `from-scratch.md`; the same rules still apply.
 
 ## When something cannot be done
 Say it plainly, name the cause, offer the fallback: no ffmpeg -> ask for frames; no browser -> ask for a screenshot;
 no Blender -> stay in glTF or ask for an export; no GPU/service for faithful reconstruction -> interpretive recreation.
 A smaller honest result beats a large claimed one.
+Two limits to state before they become a surprise:
+- **A photoreal organic character cannot be produced here.** The builders make primitive rigs on a skeleton - fine
+  for controller work, not for a visible hero. Say so, and offer to validate, rig and animate a base mesh the user brings.
+- **A gameplay gate is not automatic.** `tests/game_smoke_test_real.py` is a template tied to one scene's globals; adapt
+  its selectors before calling its verdict a pass or a fail.

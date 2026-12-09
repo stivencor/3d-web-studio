@@ -239,8 +239,7 @@
         { "joint": "right_ankle", "path": "rotation", "type": "oscillate", "axis": [1, 0, 0], "amplitude_deg": 15, "cycles": 1, "phase_deg": 225 },
         { "joint": "left_shoulder", "path": "rotation", "type": "oscillate", "axis": [1, 0, 0], "amplitude_deg": 25, "cycles": 1, "phase_deg": 180 },
         { "joint": "right_shoulder", "path": "rotation", "type": "oscillate", "axis": [1, 0, 0], "amplitude_deg": 25, "cycles": 1 },
-        { "joint": "spine", "path": "rotation", "type": "oscillate", "axis": [0, 0, 1], "amplitude_deg": 4, "cycles": 1 },
-        { "joint": "spine", "path": "rotation", "type": "oscillate", "axis": [1, 0, 0], "amplitude_deg": 3, "cycles": 1 }
+        { "joint": "spine", "path": "rotation", "type": "oscillate", "axis": [0, 0, 1], "amplitude_deg": 4, "cycles": 1 }
       ]
     },
     {

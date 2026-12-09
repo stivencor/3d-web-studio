@@ -1,6 +1,42 @@
 # Changelog
 
 ## Unreleased
+- Documentation and example integrity (honest-audit round):
+  - `README.md` rewritten as a full guide (scope, who it is for / not for, capabilities with confidence
+    layers, scripts, references, modelling rules, expected output quality, games, verification,
+    limitations, user-reported problems) and `README.es.md` kept as a section-by-section mirror.
+  - Images are real captures, not mockups: `assets/docs/robot-arm-iso.png` and
+    `assets/docs/character-capsule-front.png` come from `capture.py` (Chrome headless,
+    `verified_visually: true`); `assets/docs/pipeline.svg` is the loop diagram.
+  - The character-capsule capture is published on purpose: it shows the primitive level of the
+    code-built rigs, so "realistic human" stops being an implicit promise.
+- Fixed: `assets/examples/character-capsule.spec.json` had two `rotation` tracks on `spine` in `walk`
+  (glTF allows one channel per node+path), so the only character example did not build. The duplicate
+  pitch track was removed; the example now builds and validates clean.
+- Fixed: the game templates (`ragdoll`, `vehicle`, `character-controller`) were unreachable dead code -
+  never called, written with JSON literals (`null`, `false`), an unsupported `capsule` shape and
+  duplicate spine channels. They are now real specs in `assets/examples/` (`ragdoll.spec.json`,
+  `vehicle.spec.json`, `character-controller.spec.json`), build and validate clean (ragdoll carries
+  no clip, by design), and the dead functions were removed. `--list-examples` now lists 7 specs.
+- `tests/run_tests.py` t01 discovers every shipped spec instead of three hardcoded names, and asserts
+  at least 7, so a broken example fails the suite instead of shipping.
+- `SKILL.md`: `--game` (glb_validate) and `--game-asset` (search_refs) documented; "When something
+  cannot be done" states two limits plainly - photoreal organic characters are out of scope, and the
+  gameplay smoke test is a template tied to one scene's globals.
+- `TESTING.md`: coverage list updated (7 examples) and three honest "not verified" rows added (game
+  references, the game smoke test as a gate, photoreal characters).
+- `scripts/search_refs.py`: genre presets now expand into the queries of their sub-presets (previously
+  `--game-asset zombie_game` searched the literal word "zombie"); `--count` is validated before the
+  preset branch and takes priority over the query count; `--min-width` and `--timeout` are honored for
+  presets; a downloaded file is saved only when its magic bytes prove it is an image (an HTML error
+  page is skipped instead of being stored as `.jpg`); the search stops once enough candidates exist;
+  the no-image failure exits 3 with the same honest fallback as `--query`. Test t33 covers the fake
+  image and the preset expansion.
+- New rule 9, "Leave the workspace clean": scratch scripts, fixtures, probes and downloaded samples
+  created only to test something live outside the project (system temp dir) or in `_scratch/`, and are
+  deleted before delivery with the removals reported; a file that duplicates an existing one is
+  deleted instead of delivered twice. Mirrored in `README.md`, `README.es.md` and the delivery phase
+  of `references/workflow.md`.
 - Fase 3: Game Systems + Netcode (test #5 follow-up):
   - `references/game-systems.md`: Character controller completo (Rapier), camera, input, game loop, save/load, UI/HUD, audio, particles, debug, performance
   - `references/game-netcode.md`: WebSocket/WebRTC/WebTransport, server authority, client prediction, server reconciliation, entity interpolation, lag compensation, bandwidth optimization, anti-cheat
