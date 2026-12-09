@@ -93,6 +93,11 @@ differs. Do not keep polishing silently past the limit.
   does not exist, NEVER remove the user's existing lines, and print exactly which lines were added.
   The analysis and verification documents stay tracked - they are the project's record. If the folder
   is not a git repository, say so and do nothing (no .git folder is created by the skill).
+- **Workspace hygiene**: anything written only to test (scratch script, fixture, probe, downloaded
+  sample) is temporary - keep it outside the project (system temp dir) or in `_scratch/`, and delete
+  it before delivery. Never deliver a second copy of a file that already exists. List what you removed
+  next to the deliverables; only the outputs the user asked for (`refs/`, `shots/`, models, analysis
+  and verification documents) stay.
 
 ## Round report template
 ```

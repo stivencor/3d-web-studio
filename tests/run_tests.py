@@ -125,7 +125,11 @@ def skinned_positions(doc, anim_name, t):
 # ================================================================ tests
 @test
 def t01_examples_build_and_validate():
-    for n in ("robot-arm", "windmill", "tentacle"):
+    """Every shipped example spec must build and validate clean - a broken example is a broken promise."""
+    examples = os.path.join(ROOT, "assets", "examples")
+    names = sorted(f[:-len(".spec.json")] for f in os.listdir(examples) if f.endswith(".spec.json"))
+    assert len(names) >= 7, names
+    for n in names:
         p = build_example(n)
         codes, d, rc = issues(p)
         assert rc == 0 and d["counts"]["ERROR"] == 0, (n, d["issues"])
@@ -726,7 +730,8 @@ def t33_search_refs_downloads_and_fails_honestly():
         return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
                 + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b""))
 
-    served = {"a.png": noisy_png(256, 256, 7), "b.png": noisy_png(256, 256, 99)}
+    served = {"a.png": noisy_png(256, 256, 7), "b.png": noisy_png(256, 256, 99),
+              "page.html": b"<html><body>" + b"not an image " * 400 + b"</body></html>"}
 
     class H(hs.BaseHTTPRequestHandler):
         def do_GET(self):
@@ -748,7 +753,8 @@ def t33_search_refs_downloads_and_fails_honestly():
         port = srv.server_address[1]
         urls_file = os.path.join(TMP, "found.txt")
         with open(urls_file, "w", encoding="utf-8") as f:
-            f.write(f"http://127.0.0.1:{port}/a.png\nnot a url\nhttp://127.0.0.1:{port}/b.png\n")
+            f.write(f"http://127.0.0.1:{port}/a.png\nnot a url\n"
+                    f"http://127.0.0.1:{port}/b.png\nhttp://127.0.0.1:{port}/page.html\n")
         out = os.path.join(TMP, "refs_silla_vistas")
         r = run("search_refs.py", "--urls-file", urls_file, "--out", out)
         m = json.loads(r.stdout)
@@ -756,6 +762,13 @@ def t33_search_refs_downloads_and_fails_honestly():
         man = json.loads(open(os.path.join(out, "views.json"), encoding="utf-8").read())
         assert [v["file"] for v in man["views"]] == ["view01.png", "view02.png"], man
         assert os.path.getsize(os.path.join(out, "view01.png")) > 2048
+        # an HTML error page is not an image: it must be skipped, never saved with an image extension
+        assert not [f for f in os.listdir(out) if f.startswith("view03")], os.listdir(out)
+        # genre presets expand into the real queries of their sub-presets
+        sys.path.insert(0, S)
+        import search_refs
+        assert len(search_refs.get_game_queries("zombie_game")) > len(search_refs.get_game_queries("zombie"))
+        assert "zombie front view" in search_refs.get_game_queries("zombie_game")
         # search against an unreachable host: exit 3 with the honest fallback, no fabricated files
         r2 = run("search_refs.py", "--query", "silla gamer", "--out", os.path.join(TMP, "refs_none"),
                  "--timeout", "4", expect=3, env={"THREEDWS_DDG_HOST": "http://127.0.0.1:9"})
