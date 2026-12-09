@@ -530,12 +530,128 @@ def check_animations(doc, R):
         R.info("I_SKIN_NO_ANIMATION", "animations", "model has a skeleton but no animation clips.")
 
 
-def run(path):
+# --------------------------------------------------------------------------- game asset validation
+def check_game_assets(doc, R):
+    """Game-specific validation: collision meshes, LODs, physics metadata, textures."""
+    g = doc.gltf
+    nodes = g.get("nodes", [])
+    meshes = g.get("meshes", [])
+    accessors = g.get("accessors", [])
+    bufferViews = g.get("bufferViews", [])
+
+    # 1. Collision metadata (custom extension or EXT_physics_collider)
+    for mi, mesh in enumerate(meshes):
+        mesh_name = mesh.get("name", f"mesh_{mi}")
+        has_collider = False
+        for pi, prim in enumerate(mesh.get("primitives", [])):
+            exts = prim.get("extensions", {})
+            # Check for physics collider extension (custom or KHR_physics_*)
+            if "EXT_physics_collider" in exts or "KHR_physics_collider" in exts:
+                has_collider = True
+                collider = exts.get("EXT_physics_collider") or exts.get("KHR_physics_collider")
+                shape = collider.get("shape")
+                valid_shapes = {"sphere", "box", "capsule", "cylinder", "convex", "trimesh", "heightfield"}
+                if shape not in valid_shapes:
+                    R.error("E_GAME_INVALID_COLLIDER_SHAPE", f"meshes[{mi}].primitives", f"collider shape '{shape}' is not valid; must be one of {valid_shapes}.")
+                # Validate dimensions
+                if shape in ("sphere",):
+                    if collider.get("radius", 0) <= 0:
+                        R.error("E_GAME_INVALID_COLLIDER_SIZE", f"meshes[{mi}].primitives", "sphere radius must be > 0")
+                elif shape in ("box",):
+                    if any(v <= 0 for v in collider.get("halfExtents", [0,0,0])):
+                        R.error("E_GAME_INVALID_COLLIDER_SIZE", f"meshes[{mi}].primitives", "box halfExtents must be > 0")
+                elif shape in ("capsule", "cylinder"):
+                    if collider.get("radius", 0) <= 0 or collider.get("height", 0) <= 0:
+                        R.error("E_GAME_INVALID_COLLIDER_SIZE", f"meshes[{mi}].primitives", f"{shape} radius/height must be > 0")
+                elif shape in ("convex", "trimesh"):
+                    # No specific validation needed here
+                    pass
+                else:
+                    R.warn("W_GAME_UNKNOWN_COLLIDER_SHAPE", f"meshes[{mi}].primitives", f"collider shape '{shape}' is not a standard game shape.")
+
+    # 2. LOD validation (at least 3 LODs for hero objects)
+    # Check if mesh has LODs (via extensions or naming convention)
+    for mi, mesh in enumerate(meshes):
+        mesh_name = mesh.get("name", f"mesh_{mi}")
+        # Check for LODs via KHR_lod or custom extensions
+        lod_count = 1
+        if "extensions" in mesh:
+            if "KHR_lod" in mesh["extensions"]:
+                lod_count = len(mesh["extensions"]["KHR_lod"].get("levels", []))
+            elif "KHR_lod" in mesh:
+                lod_count = len(mesh["KHR_lod"].get("levels", []))
+        if "LOD0" in mesh.get("name", "").upper() or "LOD0" in str(mesh.get("extras", {})).upper():
+            # Heuristic: count LODs by naming convention
+            pass
+        
+        # For now, warn if no LOD structure detected for complex meshes (>1000 tris)
+        for pi, prim in enumerate(mesh.get("primitives", [])):
+            if "indices" in prim:
+                idx_acc = prim["indices"]
+                if 0 <= idx_acc < len(accessors):
+                    acc = accessors[idx_acc]
+                    if "count" in acc and acc["count"] > 1000:
+                        # Heuristic: check if mesh name suggests LOD0
+                        if not any(x in mesh_name.upper() for x in ["LOD0", "LOD_0", "HI", "HIGH"]):
+                            R.info("I_GAME_LOD_SUGGESTED", f"meshes[{mi}]", f"mesh has {accessors[prim['indices']].get('count', 0)} triangles; consider adding LODs (LOD0, LOD1, LOD2).")
+
+    # 3. Texture validation - KTX2/BasisU preferred
+    images = g.get("images", [])
+    for ii, img in enumerate(images):
+        uri = img.get("uri", "")
+        mime = img.get("mimeType", "")
+        if uri and not any(uri.lower().endswith(ext) for ext in (".ktx2", ".ktx", ".basis")):
+            if not any(uri.lower().endswith(ext) for ext in (".png", ".jpg", ".jpeg", ".webp")):
+                R.warn("W_GAME_TEXTURE_FORMAT", f"images[{ii}]", f"texture uses non-standard format; consider KTX2/BasisU for GPU efficiency.")
+            if not uri.lower().endswith((".ktx2", ".ktx", ".basis")):
+                R.warn("W_GAME_TEXTURE_NOT_KTX2", f"images[{ii}]", "texture is not KTX2/BasisU; GPU upload will be slower and memory usage higher.")
+
+    # 4. ORM packed texture check
+    for mi, mesh in enumerate(meshes):
+        for pi, prim in enumerate(mesh.get("primitives", [])):
+            mat_idx = prim.get("material")
+            if mat_idx is not None and 0 <= mat_idx < len(g.get("materials", [])):
+                mat = g["materials"][mat_idx]
+                # Check if ORM is packed (R=Occlusion, G=Roughness, B=Metallic)
+                pbr = mat.get("pbrMetallicRoughness", {})
+                if "occlusionTexture" in pbr and "roughnessTexture" in pbr and "metallicTexture" in pbr:
+                    ot = pbr["occlusionTexture"]
+                    rt = pbr["roughnessTexture"]
+                    mt = pbr["metallicTexture"]
+                    if ot.get("index") == rt.get("index") == mt.get("index"):
+                        # Check if channels are packed
+                        if ot.get("texCoord") == rt.get("texCoord") == mt.get("texCoord"):
+                            # Likely ORM packed - good
+                            pass
+                        else:
+                            R.info("I_GAME_ORM_PACKED", f"materials[{mi}]", "occlusion/roughness/metallic appear to use separate textures; consider packing into single ORM texture.")
+
+    # 5. Physics metadata validation
+    # Check for physics extensions (custom or KHR_physics_*)
+    for mi, mesh in enumerate(meshes):
+        for pi, prim in enumerate(mesh.get("primitives", [])):
+            exts = prim.get("extensions", {})
+            if "EXT_physics_rigid_body" in exts or "KHR_physics_rigid_body" in exts:
+                rb = exts.get("EXT_physics_rigid_body") or exts.get("KHR_physics_rigid_body")
+                mass = rb.get("mass", 0)
+                if mass <= 0:
+                    R.warn("W_GAME_PHYSICS_MASS", f"meshes[{mi}].primitives[{pi}]", "rigid body mass should be > 0 for dynamic bodies")
+                body_type = rb.get("bodyType", "dynamic")
+                if body_type not in ("dynamic", "kinematic", "static"):
+                    R.warn("W_GAME_PHYSICS_BODYTYPE", f"meshes[{mi}].primitives[{pi}]", f"unknown bodyType '{rb.get('bodyType')}'")
+
+# 2. Texture validation - KTX2/BasisU preferred
+# (already covered in check_game_assets)
+
+
+def run(path, game_mode=False):
     doc = load(path)
     R = Report()
     for n in doc.notes:
         R.info("I_NOTE", "file", n)
     steps = [check_references, check_bounds, check_geometry, check_skins, check_animations]
+    if game_mode:
+        steps.append(check_game_assets)
     for step in steps:
         try:
             step(doc, R)
@@ -547,14 +663,15 @@ def run(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Validate a .glb/.gltf (structure, rigging, animation).")
+    ap = argparse.ArgumentParser(description="Validate a .glb/.gltf (structure, rigging, animation, game assets).")
     ap.add_argument("file")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--strict", action="store_true", help="exit 1 on warnings too")
+    ap.add_argument("--game", action="store_true", help="enable game asset validation (collision, LODs, textures, physics)")
     ap.add_argument("--max-per-code", type=int, default=5)
     a = ap.parse_args()
     try:
-        doc, R = run(a.file)
+        doc, R = run(a.file, game_mode=a.game)
     except GlbError as e:
         die(str(e))
     items = R.items
